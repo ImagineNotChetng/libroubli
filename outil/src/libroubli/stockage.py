@@ -1,0 +1,105 @@
+"""Historique local des demandes (SQLite). Les adresses des destinataires ne
+sont stockées que sous forme de hachage SHA-256."""
+from __future__ import annotations
+
+import hashlib
+import os
+import sqlite3
+from datetime import date, timedelta
+from pathlib import Path
+
+from libroubli.lettres import Lettre
+
+STATUTS = ("envoyee", "relancee", "confirmee", "refusee", "action_requise")
+
+_SCHEMA = """
+CREATE TABLE IF NOT EXISTS demandes (
+    id INTEGER PRIMARY KEY,
+    courtier_id TEXT NOT NULL UNIQUE,
+    loi_id TEXT NOT NULL,
+    statut TEXT NOT NULL,
+    envoyee_le TEXT NOT NULL,
+    echeance TEXT NOT NULL,
+    relancee_le TEXT,
+    ref TEXT,
+    maj_le TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS envois (
+    id INTEGER PRIMARY KEY,
+    jour TEXT NOT NULL,
+    destinataire_hash TEXT NOT NULL
+);
+"""
+
+
+class Stockage:
+    def __init__(self, chemin: Path) -> None:
+        chemin = Path(chemin)
+        if not chemin.exists():
+            os.close(os.open(chemin, os.O_WRONLY | os.O_CREAT, 0o600))
+        self._cx = sqlite3.connect(chemin)
+        self._cx.row_factory = sqlite3.Row
+        with self._cx:
+            self._cx.executescript(_SCHEMA)
+
+    def fermer(self) -> None:
+        self._cx.close()
+
+    def __enter__(self) -> "Stockage":
+        return self
+
+    def __exit__(self, *_exc) -> None:
+        self.fermer()
+
+    def enregistrer_envoi(self, lettre: Lettre, jour: date) -> None:
+        j = jour.isoformat()
+        echeance = (jour + timedelta(days=lettre.choix.delai_jours)).isoformat()
+        h = hashlib.sha256(lettre.destinataire.lower().encode()).hexdigest()
+        with self._cx:
+            self._cx.execute(
+                "INSERT INTO envois (jour, destinataire_hash) VALUES (?, ?)", (j, h))
+            for cid in lettre.courtier_ids:
+                existe = self._cx.execute(
+                    "SELECT 1 FROM demandes WHERE courtier_id = ?", (cid,)).fetchone()
+                if existe:
+                    self._cx.execute(
+                        "UPDATE demandes SET statut='relancee', loi_id=?, echeance=?,"
+                        " relancee_le=?, ref=?, maj_le=? WHERE courtier_id=?",
+                        (lettre.choix.loi_id, echeance, j, lettre.ref, j, cid))
+                else:
+                    self._cx.execute(
+                        "INSERT INTO demandes (courtier_id, loi_id, statut, envoyee_le,"
+                        " echeance, ref, maj_le) VALUES (?, ?, 'envoyee', ?, ?, ?, ?)",
+                        (cid, lettre.choix.loi_id, j, echeance, lettre.ref, j))
+
+    def envois_du_jour(self, jour: date) -> int:
+        return self._cx.execute(
+            "SELECT COUNT(*) FROM envois WHERE jour = ?", (jour.isoformat(),)
+        ).fetchone()[0]
+
+    def deja_demande(self, courtier_id: str) -> bool:
+        return self._cx.execute(
+            "SELECT 1 FROM demandes WHERE courtier_id = ?", (courtier_id,)
+        ).fetchone() is not None
+
+    def a_relancer(self, aujourdhui: date) -> list[str]:
+        lignes = self._cx.execute(
+            "SELECT courtier_id FROM demandes WHERE statut = 'envoyee' AND echeance < ?"
+            " ORDER BY id", (aujourdhui.isoformat(),))
+        return [r[0] for r in lignes]
+
+    def changer_statut(self, courtier_id: str, statut: str) -> None:
+        if statut not in STATUTS:
+            raise ValueError(f"statut inconnu : {statut!r} (attendu : {', '.join(STATUTS)})")
+        with self._cx:
+            n = self._cx.execute(
+                "UPDATE demandes SET statut = ?, maj_le = ? WHERE courtier_id = ?",
+                (statut, date.today().isoformat(), courtier_id)).rowcount
+        if n == 0:
+            raise KeyError(courtier_id)
+
+    def demandes(self) -> list[dict]:
+        lignes = self._cx.execute(
+            "SELECT courtier_id, loi_id, statut, envoyee_le, echeance, relancee_le,"
+            " ref, maj_le FROM demandes ORDER BY id")
+        return [dict(r) for r in lignes]
