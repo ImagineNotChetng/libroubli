@@ -1,0 +1,270 @@
+"""Ligne de commande : relie registre, profil, lettres, stockage et envoi."""
+from __future__ import annotations
+
+import argparse
+import dataclasses
+import os
+import sys
+from collections import Counter
+from datetime import date
+from pathlib import Path
+
+import yaml
+
+from libroubli.domaines import est_conserve
+from libroubli.envoi import (MessagerieIndisponible, MessagerieSysteme,
+                             Ouverture, PressePapiersIndisponible, traiter_lot)
+from libroubli.lettres import Lettre, regrouper, rediger
+from libroubli.profil import Profil, ProfilInvalide, charger_profil, sauver_profil
+from libroubli.registre import charger_registre
+from libroubli.stockage import STATUTS, Stockage
+
+
+class ConfigInvalide(Exception):
+    """Profil, registre ou argument inutilisable (code de sortie 2)."""
+
+
+def _erreur(message: str) -> None:
+    print(message, file=sys.stderr)
+
+
+def _parser() -> argparse.ArgumentParser:
+    p = argparse.ArgumentParser(
+        prog="libroubli", description="Demandes d'effacement aux courtiers en données.")
+    p.add_argument("--registre", type=Path,
+                   help="dossier du registre (défaut : $LIBROUBLI_REGISTRE, sinon ./registre)")
+    p.add_argument("--donnees", type=Path,
+                   help="dossier des données (défaut : $LIBROUBLI_DONNEES, "
+                        "sinon ~/.local/share/libroubli)")
+    sub = p.add_subparsers(dest="commande", required=True)
+    init = sub.add_parser("init", help="crée le profil")
+    init.add_argument("--force", action="store_true", help="écrase un profil existant")
+    ap = sub.add_parser("apercu", help="affiche les lettres sans rien envoyer")
+    ap.add_argument("--courtier", metavar="ID")
+    ap.add_argument("--categorie")
+    for nom, aide in (("envoyer", "ouvre les brouillons dans votre messagerie"),
+                      ("relancer", "relance les demandes sans réponse")):
+        s = sub.add_parser(nom, help=aide)
+        s.add_argument("--confirmer", action="store_true",
+                       help="ouvre vraiment les brouillons (sinon simulation)")
+        s.add_argument("--max", type=int, default=50, metavar="N",
+                       help="plafond de lettres par jour (défaut 50)")
+        if nom == "envoyer":
+            s.add_argument("--categorie")
+    m = sub.add_parser("marquer", help="change le statut d'une demande")
+    m.add_argument("courtier_id", metavar="ID")
+    m.add_argument("statut", choices=STATUTS)
+    sub.add_parser("statut", help="liste les demandes")
+    return p
+
+
+def _dossier_donnees(args) -> Path:
+    if args.donnees:
+        return args.donnees
+    return Path(os.environ.get("LIBROUBLI_DONNEES") or "~/.local/share/libroubli").expanduser()
+
+
+def _registre(args):
+    racine = args.registre or Path(os.environ.get("LIBROUBLI_REGISTRE") or "registre")
+    try:
+        return charger_registre(racine)
+    except (OSError, KeyError, TypeError, ValueError, yaml.YAMLError) as e:
+        raise ConfigInvalide(f"Registre inutilisable ({racine}) : {type(e).__name__}") from None
+
+
+def _profil(donnees: Path) -> Profil:
+    chemin = donnees / "profil.json"
+    if not chemin.exists():
+        raise ConfigInvalide("Profil introuvable. Lancez « libroubli init » pour le créer.")
+    try:
+        return charger_profil(chemin)
+    except ProfilInvalide as e:
+        raise ConfigInvalide(f"Profil invalide : {e}") from None
+
+
+def _selection(profil, registre, categorie=None, stockage=None, courtier_id=None, email_seul=True):
+    """Courtiers visés ; affiche les courtiers conservés. Aucun consentement : liste vide."""
+    if courtier_id:
+        if courtier_id not in registre.courtiers:
+            raise ConfigInvalide(f"Courtier inconnu : {courtier_id}")
+        candidats = [registre.courtiers[courtier_id]]
+    else:
+        candidats = list(registre.courtiers.values())
+    if not courtier_id and not profil.consentement_categories:
+        print("Aucune catégorie de courtiers n'est consentie : rien ne sera préparé.\n"
+              "Lancez « libroubli init » ou ajoutez des catégories à "
+              "consentement_categories dans profil.json.")
+        return []
+    retenus = []
+    for c in candidats:
+        if categorie and c.categorie != categorie:
+            continue
+        if not courtier_id and c.categorie not in profil.consentement_categories:
+            continue
+        if email_seul and c.methode != "email":
+            continue
+        if est_conserve(c, profil.conserver_domaines):
+            print(f"Conservé : {c.nom}")
+            continue
+        if stockage is not None and stockage.deja_demande(c.id):
+            continue
+        retenus.append(c)
+    return retenus
+
+
+def _lettres(profil, registre, courtiers, **kw) -> list[Lettre]:
+    return [rediger(profil, g, registre, **kw) for g in regrouper(courtiers)]
+
+
+def _confirmer_interactif(lot: list[Ouverture]) -> set[int]:
+    for i, o in enumerate(lot, 1):
+        print(f"  {i}. {o.lettre.destinataire} — {o.lettre.objet}")
+    reponse = input("Lettres envoyées ? numéros séparés par des virgules, "
+                    "t = toutes, vide = aucune : ").strip().lower()
+    if reponse == "t":
+        return set(range(len(lot)))
+    retenus = set()
+    for jeton in filter(None, (j.strip() for j in reponse.split(","))):
+        if jeton.isdigit() and 1 <= int(jeton) <= len(lot):
+            retenus.add(int(jeton) - 1)
+        else:
+            _erreur(f"Numéro ignoré : {jeton}")
+    return retenus
+
+
+def _lancer_lot(args, profil, stockage, lettres, relance=False) -> int:
+    if not lettres:
+        print("Aucune lettre à envoyer.")
+        return 0
+    if not args.confirmer:
+        print(f"{len(lettres)} lettre(s) prévue(s) :")
+    for l in lettres:
+        noms = ", ".join(c for c in l.courtier_ids)
+        print(f"- {l.destinataire} | {l.objet} | {noms}")
+    if not args.confirmer:
+        print("Simulation : ajoutez --confirmer pour ouvrir les brouillons.")
+        return 0
+    print(f"Envoyez depuis {profil.email_contact}")
+    bilan = traiter_lot(lettres, stockage, MessagerieSysteme(), _confirmer_interactif,
+                        date.today(), max_par_jour=args.max, relance=relance)
+    print(f"Bilan : {bilan.confirmees} confirmée(s), "
+          f"{bilan.non_confirmees} non confirmée(s), {bilan.restantes} restante(s).")
+    return 0
+
+
+def _cmd_init(args, donnees: Path) -> int:
+    chemin = donnees / "profil.json"
+    if chemin.exists() and not args.force:
+        raise ConfigInvalide(f"Un profil existe déjà ({chemin}). Utilisez --force pour l'écraser.")
+    registre = _registre(args)
+    prenom = input("Prénom : ").strip()
+    nom = input("Nom : ").strip()
+    emails = [e.strip() for e in input("Adresses email (séparées par des virgules) : ").split(",")
+              if e.strip()]
+    contact = ""
+    if emails:
+        contact = input(f"Adresse de contact [{emails[0]}] : ").strip() or emails[0]
+    pays = input("Pays de résidence (code ISO, ex. FR) : ").strip().upper()
+    etat = input("État (2 lettres) : ").strip().upper() if pays == "US" else None
+    nb = Counter(c.categorie for c in registre.courtiers.values())
+    consentement = [
+        cat for cat in sorted(nb)
+        if input(f"Contacter sans détection les courtiers de la catégorie {cat} "
+                 f"({nb[cat]} courtiers) ? [o/N] ").strip().lower() in ("o", "oui")]
+    try:
+        profil = Profil(prenom=prenom, nom=nom, emails=emails, pays_residence=pays,
+                        etat_residence=etat, consentement_categories=consentement,
+                        email_contact=contact)
+    except ProfilInvalide as e:
+        raise ConfigInvalide(f"Profil invalide : {e}") from None
+    donnees.mkdir(parents=True, exist_ok=True)
+    sauver_profil(profil, chemin)
+    print(f"Profil écrit : {chemin}")
+    return 0
+
+
+def _cmd_apercu(args, donnees: Path) -> int:
+    registre, profil = _registre(args), _profil(donnees)
+    courtiers = _selection(profil, registre, args.categorie, courtier_id=args.courtier,
+                           email_seul=False)
+    for c in courtiers:
+        if c.email:
+            lettre = rediger(profil, [c], registre)
+            print(f"=== {c.nom} -> {lettre.destinataire}\nObjet : {lettre.objet}\n\n{lettre.corps}")
+        else:
+            lettre = rediger(profil, [dataclasses.replace(c, email="formulaire")], registre)
+            print(f"=== {c.nom} (formulaire, à remplir vous-même)\n"
+                  f"URL : {c.formulaire_url}\nTexte à coller :\n\n{lettre.corps}")
+    return 0
+
+
+def _cmd_envoyer(args, donnees: Path) -> int:
+    registre, profil = _registre(args), _profil(donnees)
+    with Stockage(donnees / "libroubli.sqlite") as st:
+        courtiers = _selection(profil, registre, args.categorie, st)
+        return _lancer_lot(args, profil, st, _lettres(profil, registre, courtiers))
+
+
+def _cmd_relancer(args, donnees: Path) -> int:
+    registre, profil = _registre(args), _profil(donnees)
+    with Stockage(donnees / "libroubli.sqlite") as st:
+        envoyees = {d["courtier_id"]: d["envoyee_le"] for d in st.demandes()}
+        ids = [i for i in st.a_relancer(date.today()) if i in registre.courtiers]
+        lettres = [
+            rediger(profil, g, registre, type_="relance",
+                    date_envoi=date.fromisoformat(envoyees[g[0].id]))
+            for g in regrouper(registre.courtiers[i] for i in ids)]
+        return _lancer_lot(args, profil, st, lettres, relance=True)
+
+
+def _cmd_marquer(args, donnees: Path) -> int:
+    with Stockage(donnees / "libroubli.sqlite") as st:
+        try:
+            st.changer_statut(args.courtier_id, args.statut)
+        except KeyError:
+            raise ConfigInvalide(f"Aucune demande pour : {args.courtier_id}") from None
+    print(f"{args.courtier_id} : {args.statut}")
+    return 0
+
+
+def _cmd_statut(args, donnees: Path) -> int:
+    with Stockage(donnees / "libroubli.sqlite") as st:
+        lignes = st.demandes()
+    if not lignes:
+        print("Aucune demande enregistrée.")
+        return 0
+    entete = ("courtier", "loi", "statut", "envoyée le", "échéance")
+    rows = [entete] + [(d["courtier_id"], d["loi_id"], d["statut"], d["envoyee_le"],
+                        d["echeance"]) for d in lignes]
+    largeurs = [max(len(r[i]) for r in rows) for i in range(len(entete))]
+    for r in rows:
+        print("  ".join(v.ljust(w) for v, w in zip(r, largeurs)).rstrip())
+    return 0
+
+
+_COMMANDES = {"init": _cmd_init, "apercu": _cmd_apercu, "envoyer": _cmd_envoyer,
+              "relancer": _cmd_relancer, "marquer": _cmd_marquer, "statut": _cmd_statut}
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = _parser().parse_args(argv)
+    donnees = _dossier_donnees(args)
+    try:
+        return _COMMANDES[args.commande](args, donnees)
+    except ConfigInvalide as e:
+        _erreur(str(e))
+        return 2
+    except PressePapiersIndisponible as e:
+        _erreur(f"Presse-papiers indisponible : {e}\nInstallez pbcopy, wl-copy ou xclip "
+                "pour les lettres trop longues pour un lien.")
+        return 1
+    except MessagerieIndisponible as e:
+        _erreur(f"Messagerie indisponible : {e}\nConfigurez un client mail par défaut.")
+        return 1
+    except KeyboardInterrupt:
+        _erreur("Interrompu.")
+        return 130
+
+
+if __name__ == "__main__":
+    sys.exit(main())

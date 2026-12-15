@@ -1,0 +1,266 @@
+import builtins
+import json
+
+import pytest
+
+from libroubli import cli
+from libroubli.envoi import PressePapiersIndisponible
+from libroubli.profil import Profil, sauver_profil
+from libroubli.stockage import Stockage
+
+
+class FausseMessagerie:
+    instances = []
+    copie_indisponible = False
+
+    def __init__(self):
+        self.ouverts = []
+        FausseMessagerie.instances.append(self)
+
+    def ouvrir(self, lien):
+        self.ouverts.append(lien)
+
+    def copier(self, texte):
+        if FausseMessagerie.copie_indisponible:
+            raise PressePapiersIndisponible("pas de presse-papiers")
+
+
+@pytest.fixture(autouse=True)
+def messagerie(monkeypatch):
+    FausseMessagerie.instances = []
+    FausseMessagerie.copie_indisponible = False
+    monkeypatch.setattr(cli, "MessagerieSysteme", FausseMessagerie)
+    monkeypatch.delenv("LIBROUBLI_DONNEES", raising=False)
+    monkeypatch.delenv("LIBROUBLI_REGISTRE", raising=False)
+
+
+@pytest.fixture
+def donnees(tmp_path):
+    d = tmp_path / "donnees"
+    d.mkdir()
+    return d
+
+
+def ecrire_profil(donnees, **kw):
+    base = dict(prenom="Ada", nom="Lovelace", emails=["ada@moi.example"],
+                pays_residence="FR", consentement_categories=["people_search"])
+    base.update(kw)
+    sauver_profil(Profil(**base), donnees / "profil.json")
+
+
+def lancer(registre_test, donnees, *args):
+    return cli.main(["--registre", str(registre_test), "--donnees", str(donnees), *args])
+
+
+def demandes(donnees):
+    with Stockage(donnees / "libroubli.sqlite") as st:
+        return st.demandes()
+
+
+def test_apercu_sans_envoi(registre_test, donnees, capsys):
+    ecrire_profil(donnees)
+    assert lancer(registre_test, donnees, "apercu") == 0
+    assert "article 17" in capsys.readouterr().out
+    assert all(not m.ouverts for m in FausseMessagerie.instances)
+
+
+def test_apercu_courtier_formulaire(registre_test, donnees, capsys):
+    ecrire_profil(donnees)
+    fiche = registre_test / "courtiers" / "form-exemple.yaml"
+    fiche.write_text(
+        "id: form-exemple\nnom: Form Exemple\ndomaines: [form.example]\npays: US\n"
+        "categorie: people_search\nmethode: formulaire\n"
+        "formulaire_url: https://form.example/optout\n"
+        "source_url: https://exemple.invalid/x\nverifie_le: '2026-12-15'\n",
+        encoding="utf-8")
+    assert lancer(registre_test, donnees, "apercu", "--courtier", "form-exemple") == 0
+    sortie = capsys.readouterr().out
+    assert "https://form.example/optout" in sortie
+    assert "Form Exemple" in sortie
+
+
+def test_envoyer_simulation_par_defaut(registre_test, donnees, capsys):
+    ecrire_profil(donnees)
+    assert lancer(registre_test, donnees, "envoyer") == 0
+    sortie = capsys.readouterr().out
+    assert "Simulation : ajoutez --confirmer pour ouvrir les brouillons." in sortie
+    assert "dpo@fr.example" in sortie
+    assert demandes(donnees) == []
+    assert all(not m.ouverts for m in FausseMessagerie.instances)
+
+
+def test_envoyer_confirmer(registre_test, donnees, capsys, monkeypatch):
+    ecrire_profil(donnees)
+    questions = []
+
+    def faux_input(invite=""):
+        questions.append(invite)
+        return "t"
+
+    monkeypatch.setattr(builtins, "input", faux_input)
+    assert lancer(registre_test, donnees, "envoyer", "--confirmer") == 0
+    sortie = capsys.readouterr().out
+    assert "Envoyez depuis ada@moi.example" in sortie
+    assert sorted(d["courtier_id"] for d in demandes(donnees)) == [
+        "fr-exemple", "us-exemple", "us-reseau-a", "us-reseau-b"]
+    assert any("Lettres envoyées ?" in q for q in questions)
+    assert "dpo@fr.example" in sortie
+
+
+def test_confirmer_numeros_et_invalides(registre_test, donnees, capsys, monkeypatch):
+    ecrire_profil(donnees)
+    # Les lettres longues sont ouvertes une à une : seul le numéro 1 existe à chaque fois.
+    reponses = iter(["1", "zz, 99", "1"])
+    monkeypatch.setattr(builtins, "input", lambda invite="": next(reponses))
+    assert lancer(registre_test, donnees, "envoyer", "--confirmer") == 0
+    err = capsys.readouterr().err
+    assert "zz" in err and "99" in err
+    assert sorted(d["courtier_id"] for d in demandes(donnees)) == [
+        "fr-exemple", "us-reseau-a", "us-reseau-b"]
+
+
+def test_confirmer_vide_rien(registre_test, donnees, monkeypatch):
+    ecrire_profil(donnees)
+    monkeypatch.setattr(builtins, "input", lambda invite="": "")
+    assert lancer(registre_test, donnees, "envoyer", "--confirmer") == 0
+    assert demandes(donnees) == []
+
+
+def test_envoyer_ignore_deja_demande(registre_test, donnees, capsys, monkeypatch):
+    ecrire_profil(donnees)
+    monkeypatch.setattr(builtins, "input", lambda invite="": "t")
+    lancer(registre_test, donnees, "envoyer", "--confirmer")
+    FausseMessagerie.instances.clear()
+    lancer(registre_test, donnees, "envoyer", "--confirmer")
+    assert all(not m.ouverts for m in FausseMessagerie.instances)
+
+
+def test_categorie_filtre(registre_test, donnees, capsys):
+    ecrire_profil(donnees)
+    lancer(registre_test, donnees, "envoyer", "--categorie", "marketing")
+    sortie = capsys.readouterr().out
+    assert "dpo@fr.example" not in sortie
+
+
+def test_liste_blanche_respectee(registre_test, donnees, capsys, monkeypatch):
+    ecrire_profil(donnees, conserver_domaines=["fr.example"])
+    monkeypatch.setattr(builtins, "input", lambda invite="": "t")
+    assert lancer(registre_test, donnees, "envoyer", "--confirmer") == 0
+    sortie = capsys.readouterr().out
+    assert "Conservé : FR Exemple" in sortie
+    assert "fr-exemple" not in [d["courtier_id"] for d in demandes(donnees)]
+    assert len(demandes(donnees)) == 3
+
+
+def test_sans_consentement_rien(registre_test, donnees, capsys):
+    ecrire_profil(donnees, consentement_categories=[])
+    assert lancer(registre_test, donnees, "envoyer", "--confirmer") == 0
+    sortie = capsys.readouterr().out
+    assert "libroubli init" in sortie
+    assert "consentement_categories" in sortie
+    assert demandes(donnees) == []
+    assert all(not m.ouverts for m in FausseMessagerie.instances)
+
+
+def test_profil_absent(registre_test, donnees, capsys):
+    assert lancer(registre_test, donnees, "envoyer") == 2
+    assert "libroubli init" in capsys.readouterr().err
+
+
+def test_profil_invalide(registre_test, donnees, capsys):
+    (donnees / "profil.json").write_text("{pas du json", encoding="utf-8")
+    assert lancer(registre_test, donnees, "envoyer") == 2
+    assert "Profil invalide" in capsys.readouterr().err
+
+
+def test_registre_absent(tmp_path, donnees, capsys):
+    ecrire_profil(donnees)
+    assert cli.main(["--registre", str(tmp_path / "nulle-part"),
+                     "--donnees", str(donnees), "envoyer"]) == 2
+
+
+def test_presse_papiers_code_1(registre_test, donnees, capsys, monkeypatch):
+    ecrire_profil(donnees, adresses=[f"{i} rue de la Très Longue Adresse, 75000 Paris"
+                                     for i in range(60)])
+    FausseMessagerie.copie_indisponible = True
+    monkeypatch.setattr(builtins, "input", lambda invite="": "t")
+    assert lancer(registre_test, donnees, "envoyer", "--confirmer") == 1
+    assert demandes(donnees) == []
+    assert "presse-papiers" in capsys.readouterr().err.lower()
+
+
+def test_interruption_130(registre_test, donnees, monkeypatch):
+    ecrire_profil(donnees)
+
+    def interrompre(invite=""):
+        raise KeyboardInterrupt
+
+    monkeypatch.setattr(builtins, "input", interrompre)
+    assert lancer(registre_test, donnees, "envoyer", "--confirmer") == 130
+
+
+def test_marquer_et_statut(registre_test, donnees, capsys, monkeypatch):
+    ecrire_profil(donnees)
+    monkeypatch.setattr(builtins, "input", lambda invite="": "t")
+    lancer(registre_test, donnees, "envoyer", "--confirmer")
+    assert lancer(registre_test, donnees, "marquer", "fr-exemple", "confirmee") == 0
+    capsys.readouterr()
+    assert lancer(registre_test, donnees, "statut") == 0
+    sortie = capsys.readouterr().out
+    assert "fr-exemple" in sortie and "confirmee" in sortie and "rgpd" in sortie
+    assert lancer(registre_test, donnees, "marquer", "inconnu", "confirmee") == 2
+    with pytest.raises(SystemExit) as e:
+        lancer(registre_test, donnees, "marquer", "fr-exemple", "bidon")
+    assert e.value.code == 2
+
+
+def test_relancer(registre_test, donnees, capsys, monkeypatch):
+    ecrire_profil(donnees)
+    with Stockage(donnees / "libroubli.sqlite") as st:
+        st._cx.execute(
+            "INSERT INTO demandes (courtier_id, loi_id, statut, envoyee_le, echeance,"
+            " ref, maj_le) VALUES ('fr-exemple','rgpd','envoyee','2026-10-01',"
+            "'2026-10-31','abc','2026-10-01')")
+        st._cx.commit()
+    assert lancer(registre_test, donnees, "relancer") == 0
+    sortie = capsys.readouterr().out
+    assert "Simulation" in sortie and "dpo@fr.example" in sortie
+    monkeypatch.setattr(builtins, "input", lambda invite="": "t")
+    assert lancer(registre_test, donnees, "relancer", "--confirmer") == 0
+    lien = FausseMessagerie.instances[-1].ouverts[0]
+    assert "REMINDER" in lien or "RELANCE" in lien
+    assert demandes(donnees)[0]["statut"] == "relancee"
+
+
+def test_init_ecrit_profil(registre_test, donnees, monkeypatch):
+    reponses = iter(["Ada", "Lovelace", "ada@moi.example, ada2@moi.example", "",
+                     "FR", "o"])
+    monkeypatch.setattr(builtins, "input", lambda invite="": next(reponses))
+    assert lancer(registre_test, donnees, "init") == 0
+    d = json.loads((donnees / "profil.json").read_text(encoding="utf-8"))
+    assert d["emails"] == ["ada@moi.example", "ada2@moi.example"]
+    assert d["email_contact"] == "ada@moi.example"
+    assert d["consentement_categories"] == ["people_search"]
+    assert (donnees / "profil.json").stat().st_mode & 0o777 == 0o600
+
+
+def test_init_refuse_ecrasement(registre_test, donnees, monkeypatch):
+    ecrire_profil(donnees)
+    monkeypatch.setattr(builtins, "input", lambda invite="": "")
+    assert lancer(registre_test, donnees, "init") == 2
+    assert json.loads((donnees / "profil.json").read_text())["prenom"] == "Ada"
+
+
+def test_init_us_demande_etat(registre_test, donnees, monkeypatch):
+    reponses = iter(["Bob", "Martin", "bob@moi.example", "", "US", "ca", "n"])
+    monkeypatch.setattr(builtins, "input", lambda invite="": next(reponses))
+    assert lancer(registre_test, donnees, "init") == 0
+    d = json.loads((donnees / "profil.json").read_text(encoding="utf-8"))
+    assert d["etat_residence"] == "CA" and d["consentement_categories"] == []
+
+
+def test_donnees_par_variable(registre_test, tmp_path, monkeypatch, capsys):
+    ecrire_profil(tmp_path)
+    monkeypatch.setenv("LIBROUBLI_DONNEES", str(tmp_path))
+    monkeypatch.setenv("LIBROUBLI_REGISTRE", str(registre_test))
+    assert cli.main(["statut"]) == 0
