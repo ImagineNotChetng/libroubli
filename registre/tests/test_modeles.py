@@ -18,7 +18,7 @@ def _contexte(loi_id, langue, requis, volontaire, etat):
     loi = yaml.safe_load((REGISTRE / "lois" / f"{loi_id}.yaml").read_text(encoding="utf-8"))
     courtier = NS(nom="Courtier Exemple")
     return {
-        "profil": NS(
+        "profil": NS(email_contact="elodie@example.org", 
             prenom="Élodie", nom="O'Brien", emails=["elodie@example.org"],
             alias=["Elo O'Brien"], telephones=["+33 6 12 34 56 78"],
             adresses=["1 rue de l'Église, 75001 Paris"], ville="Paris",

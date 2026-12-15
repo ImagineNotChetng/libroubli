@@ -6,7 +6,11 @@ Je vous demande de procéder à l'effacement sans délai et de me le confirmer. 
 
 {% if choix.retrait_volontaire %}En tout état de cause, je vous demande de retirer toute fiche me concernant et de cesser de vendre ou de partager mes données.
 
-{% endif %}Pour rappel, éléments d'identification :
+{% endif %}Référence : {{ ref }}
+
+Pour rappel, éléments d'identification :
 {% include "_identite_fr.txt.j2" %}
+
+Merci de répondre à {{ profil.email_contact }}.
 
 {{ profil.prenom }} {{ profil.nom }}

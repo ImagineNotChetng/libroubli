@@ -1,0 +1,82 @@
+"""Regroupement des courtiers par adresse email et rédaction des lettres."""
+from __future__ import annotations
+
+import re
+import secrets
+from dataclasses import dataclass
+from datetime import date
+from typing import Iterable, Literal
+
+from jinja2 import Environment, FileSystemLoader, StrictUndefined
+
+from libroubli.juridiction import Choix, choisir
+from libroubli.profil import Profil
+from libroubli.registre import Courtier, Registre
+
+_RGPD_FR = "Demande d'effacement de données personnelles (article 17 RGPD)"
+_RGPD_EN = "GDPR Article 17 erasure request"
+_CCPA_EN = "CCPA request to delete and opt out of sale/sharing"
+_VOLONTAIRE_EN = "Request to remove my personal information"
+
+_DEMANDES = {
+    ("rgpd", "fr"): _RGPD_FR,
+    ("rgpd", "en"): _RGPD_EN,
+    ("ccpa", "en"): _CCPA_EN,
+    ("volontaire", "en"): _VOLONTAIRE_EN,
+}
+_PREFIXE_RELANCE = {"fr": "RELANCE : ", "en": "REMINDER: "}
+
+OBJETS: dict[tuple[str, str, str], str] = {}
+for (_loi, _langue), _objet in _DEMANDES.items():
+    OBJETS[(_loi, _langue, "demande")] = _objet
+    OBJETS[(_loi, _langue, "relance")] = _PREFIXE_RELANCE[_langue] + _objet
+
+
+@dataclass(frozen=True)
+class Lettre:
+    destinataire: str
+    objet: str
+    corps: str
+    courtier_ids: tuple[str, ...]
+    choix: Choix
+    ref: str
+
+
+def regrouper(courtiers: Iterable[Courtier]) -> list[list[Courtier]]:
+    """Un groupe par adresse email (casse ignorée), dans l'ordre de première apparition.
+    Les courtiers sans email sont exclus."""
+    groupes: dict[str, list[Courtier]] = {}
+    for c in courtiers:
+        if c.email:
+            groupes.setdefault(c.email.lower(), []).append(c)
+    return list(groupes.values())
+
+
+def rediger(profil: Profil, groupe: list[Courtier], registre: Registre,
+            type_: Literal["demande", "relance"] = "demande",
+            date_envoi: date | None = None) -> Lettre:
+    if not groupe:
+        raise ValueError("groupe de courtiers vide")
+    sans_email = [c.id for c in groupe if not c.email]
+    if sans_email:
+        raise ValueError(f"courtier sans email : {', '.join(sans_email)}")
+    choix = choisir(profil, groupe[0], registre)
+    ref = secrets.token_hex(4)
+    if not date_envoi:
+        date_txt = ""
+    elif choix.langue == "fr":
+        date_txt = date_envoi.strftime("%d/%m/%Y")
+    else:
+        date_txt = date_envoi.isoformat()
+    identifiants = sorted({i for c in groupe for i in c.identifiants_requis})
+    env = Environment(loader=FileSystemLoader(registre.racine / "modeles"),
+                      undefined=StrictUndefined, keep_trailing_newline=True)
+    corps = env.get_template(f"{choix.loi_id}/{choix.langue}/{type_}.txt.j2").render(
+        profil=profil, courtiers=groupe,
+        noms_courtiers=", ".join(c.nom for c in groupe), urls=[],
+        date_envoi=date_txt, loi=registre.lois[choix.loi_id], choix=choix, ref=ref,
+        identifiants_requis=identifiants)
+    # Le bloc d'identité se termine par un saut de ligne : on évite la double ligne vide.
+    corps = re.sub(r"\n{3,}", "\n\n", corps)
+    objet = f"{OBJETS[(choix.loi_id, choix.langue, type_)]} [ref {ref}]"
+    return Lettre(groupe[0].email, objet, corps, tuple(c.id for c in groupe), choix, ref)
