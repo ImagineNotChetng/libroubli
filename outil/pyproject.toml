@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "libroubli"
+version = "0.1.0"
+description = "Envoie des demandes d'effacement RGPD/CCPA aux courtiers en données"
+requires-python = ">=3.11"
+license = {text = "EUPL-1.2"}
+dependencies = ["PyYAML", "jsonschema", "Jinja2", "tldextract"]
+
+[project.optional-dependencies]
+test = ["pytest"]
+
+[project.scripts]
+libroubli = "libroubli.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

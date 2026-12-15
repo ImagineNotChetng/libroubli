@@ -7,3 +7,4 @@ detections.json
 rapport.md
 *.sqlite
 .venv/
+*.egg-info/
