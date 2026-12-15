@@ -1,0 +1,11 @@
+id: verifypublicrecords-com
+nom: VerifyPublicRecords (CISNationwide)
+domaines:
+- verifypublicrecords.com
+pays: US
+categorie: people_search
+methode: formulaire
+formulaire_url: https://verifypublicrecords.com/Opt%20Out.html
+source_url: https://verifypublicrecords.com/Opt%20Out.html
+verifie_le: '2026-12-15'
+licence_source: Persprotect, CC BY 4.0

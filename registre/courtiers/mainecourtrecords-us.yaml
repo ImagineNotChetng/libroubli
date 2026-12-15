@@ -1,0 +1,13 @@
+id: mainecourtrecords-us
+nom: StateRecords.org network
+domaines:
+- mainecourtrecords.us
+pays: US
+categorie: people_search
+methode: email
+email: privacy@courtrecords.us
+formulaire_url: https://mainecourtrecords.us/optout/
+source_url: https://mainecourtrecords.us/optout/
+verifie_le: '2026-12-15'
+groupe: courtrecords-us
+licence_source: Persprotect, CC BY 4.0

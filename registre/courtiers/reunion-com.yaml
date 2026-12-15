@@ -1,0 +1,13 @@
+id: reunion-com
+nom: Reunion.com (MyLife)
+domaines:
+- reunion.com
+pays: US
+categorie: people_search
+methode: email
+email: privacy@mylife.com
+formulaire_url: https://www.mylife.com/ccpa/index.pubview
+source_url: https://www.mylife.com/ccpa/index.pubview
+verifie_le: '2026-12-15'
+groupe: mylife-com
+licence_source: Persprotect, CC BY 4.0

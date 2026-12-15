@@ -1,0 +1,11 @@
+id: advanced-people-search-com
+nom: Advanced People Search
+domaines:
+- advanced-people-search.com
+pays: US
+categorie: people_search
+methode: formulaire
+formulaire_url: https://www.advanced-people-search.com/static/view/optout/
+source_url: https://www.advanced-people-search.com/static/view/optout/
+verifie_le: '2026-12-15'
+licence_source: Persprotect, CC BY 4.0

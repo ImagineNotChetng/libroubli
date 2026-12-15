@@ -1,0 +1,12 @@
+id: locatepeople-org
+nom: LocatePeople
+domaines:
+- locatepeople.org
+pays: US
+categorie: people_search
+methode: email
+email: support@locatepeople.org
+formulaire_url: https://www.locatepeople.org/optout
+source_url: https://www.locatepeople.org/optout
+verifie_le: '2026-12-15'
+licence_source: Persprotect, CC BY 4.0

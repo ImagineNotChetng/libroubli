@@ -1,0 +1,12 @@
+id: staterecords-org
+nom: StateRecords.org (InfoTracer hub)
+domaines:
+- staterecords.org
+pays: US
+categorie: people_search
+methode: email
+email: privacy@staterecords.org
+formulaire_url: https://members.staterecords.org/opt-out
+source_url: https://persprotect.com/data-broker-opt-out/staterecords
+verifie_le: '2026-12-15'
+licence_source: Persprotect, CC BY 4.0

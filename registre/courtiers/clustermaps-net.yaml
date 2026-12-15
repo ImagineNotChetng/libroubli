@@ -1,0 +1,12 @@
+id: clustermaps-net
+nom: Clustermaps.NET
+domaines:
+- clustermaps.net
+pays: US
+categorie: people_search
+methode: email
+email: support@clustermaps.net
+formulaire_url: https://clustermaps.net/opt-out/
+source_url: https://clustermaps.net/opt-out/
+verifie_le: '2026-12-15'
+licence_source: Persprotect, CC BY 4.0

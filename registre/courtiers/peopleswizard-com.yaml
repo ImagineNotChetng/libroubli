@@ -1,0 +1,13 @@
+id: peopleswizard-com
+nom: PeopleWhiz network
+domaines:
+- peopleswizard.com
+pays: US
+categorie: people_search
+methode: email
+email: support@peoplewhiz.com
+formulaire_url: https://www.peoplewhiz.com/optout
+source_url: https://www.peoplewhiz.com/optout
+verifie_le: '2026-12-15'
+groupe: peoplewhiz-com
+licence_source: Persprotect, CC BY 4.0

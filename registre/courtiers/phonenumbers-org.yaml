@@ -1,0 +1,12 @@
+id: phonenumbers-org
+nom: PhoneNumbers.org
+domaines:
+- phonenumbers.org
+pays: US
+categorie: people_search
+methode: email
+email: privacy@privacy.phonenumbers.org
+formulaire_url: https://phonenumbers.org/optout/
+source_url: https://persprotect.com/data-broker-opt-out/phonenumbersorg
+verifie_le: '2026-12-15'
+licence_source: Persprotect, CC BY 4.0

@@ -1,0 +1,12 @@
+id: usatrace-com
+nom: USATrace (PeopleFinders)
+domaines:
+- usatrace.com
+pays: US
+categorie: people_search
+methode: email
+email: research@usatrace.com
+formulaire_url: https://www.usatrace.com/your-privacy/
+source_url: https://persprotect.com/data-broker-opt-out/usatrace
+verifie_le: '2026-12-15'
+licence_source: Persprotect, CC BY 4.0

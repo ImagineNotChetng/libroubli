@@ -1,0 +1,12 @@
+id: epsilon-com
+nom: Epsilon
+domaines:
+- epsilon.com
+pays: US
+categorie: people_search
+methode: email
+email: privacy@epsilon.com
+formulaire_url: https://legal.epsilon.com/dsr/
+source_url: https://persprotect.com/data-broker-opt-out/epsilon
+verifie_le: '2026-12-15'
+licence_source: Persprotect, CC BY 4.0

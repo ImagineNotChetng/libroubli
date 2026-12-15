@@ -1,0 +1,11 @@
+id: publicrecord-com
+nom: PublicRecord.com
+domaines:
+- publicrecord.com
+pays: US
+categorie: people_search
+methode: formulaire
+formulaire_url: https://www.publicrecords.us/
+source_url: https://www.publicrecords.us/
+verifie_le: '2026-12-15'
+licence_source: Persprotect, CC BY 4.0

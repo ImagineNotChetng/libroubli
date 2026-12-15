@@ -1,0 +1,11 @@
+id: clicksearch-us
+nom: InfoTracer network
+domaines:
+- clicksearch.us
+pays: US
+categorie: people_search
+methode: formulaire
+formulaire_url: https://clicksearch.us/optout
+source_url: https://clicksearch.us/optout
+verifie_le: '2026-12-15'
+licence_source: Persprotect, CC BY 4.0

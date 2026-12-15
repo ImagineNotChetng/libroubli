@@ -1,0 +1,16 @@
+To the Privacy Team at {{ noms_courtiers }},
+
+I am writing as the individual whose data is at issue{% if profil.etat_residence %}, a resident of {{ profil.etat_residence }}{% endif %}, to ask that you delete all personal information you hold about me and opt me out of any sale, sharing or licensing of that information.
+{% if profil.etat_residence %}
+To the extent the law of {{ profil.etat_residence }} grants a statutory right to deletion or opt-out of sale, I invoke it here. Many US states now provide such rights, and I ask that you extend the same treatment to my records in any case.
+{% else %}
+I live outside the United States. I make this request as a courtesy request and do not rely on any statutory right. I ask you to honour it all the same.
+{% endif %}
+To help you locate my records, my identifying information is below:
+
+{% include "_identite_en.txt.j2" %}
+
+Please confirm in writing once my information has been deleted and suppressed. I would appreciate a reply within {{ choix.delai_jours }} days. Please do not require me to create an account. Please reply to this email address.
+
+Thank you,
+{{ profil.prenom }} {{ profil.nom }}

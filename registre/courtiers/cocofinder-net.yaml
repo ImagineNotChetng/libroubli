@@ -1,0 +1,12 @@
+id: cocofinder-net
+nom: CocoFinder.net
+domaines:
+- cocofinder.net
+pays: US
+categorie: people_search
+methode: email
+email: support@cocofinder.net
+formulaire_url: https://cocofinder.net/remove-my-info
+source_url: https://cocofinder.net/remove-my-info
+verifie_le: '2026-12-15'
+licence_source: Persprotect, CC BY 4.0

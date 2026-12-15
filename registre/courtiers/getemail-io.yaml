@@ -1,0 +1,12 @@
+id: getemail-io
+nom: GetEmail.io
+domaines:
+- getemail.io
+pays: US
+categorie: people_search
+methode: email
+email: getemailsales@dnb.com
+formulaire_url: https://getemail.io/privacy_policy/
+source_url: https://getemail.io/privacy_policy/
+verifie_le: '2026-12-15'
+licence_source: Persprotect, CC BY 4.0

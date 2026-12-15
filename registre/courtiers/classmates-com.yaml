@@ -1,0 +1,12 @@
+id: classmates-com
+nom: Classmates.com
+domaines:
+- classmates.com
+pays: US
+categorie: people_search
+methode: email
+email: privacy@classmates.com
+formulaire_url: https://www.classmates.com/about/privacy#p-8
+source_url: https://persprotect.com/data-broker-opt-out/classmates
+verifie_le: '2026-12-15'
+licence_source: Persprotect, CC BY 4.0

@@ -1,0 +1,12 @@
+id: atdata-com
+nom: AtData (formerly TowerData)
+domaines:
+- atdata.com
+pays: US
+categorie: people_search
+methode: email
+email: privacy@atdata.com
+formulaire_url: https://instantdata.atdata.com/optout
+source_url: https://persprotect.com/data-broker-opt-out/atdata
+verifie_le: '2026-12-15'
+licence_source: Persprotect, CC BY 4.0

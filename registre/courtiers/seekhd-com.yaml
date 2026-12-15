@@ -1,0 +1,12 @@
+id: seekhd-com
+nom: SeekHD
+domaines:
+- seekhd.com
+pays: US
+categorie: people_search
+methode: email
+email: contact@seekhd.com
+formulaire_url: https://www.seekhd.com/optout
+source_url: https://www.seekhd.com/optout
+verifie_le: '2026-12-15'
+licence_source: Persprotect, CC BY 4.0

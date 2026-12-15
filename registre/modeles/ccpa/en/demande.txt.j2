@@ -1,0 +1,20 @@
+To the Privacy Officer at {{ noms_courtiers }},
+
+I am a California resident submitting this request under the California Consumer Privacy Act (CCPA/CPRA). I am the consumer whose data is at issue, and I am submitting this request on my own behalf, not as an agent.
+
+I request that you take the following actions with respect to my personal information:
+
+1. DELETE all personal information you have collected about me, pursuant to Cal. Civ. Code § {{ loi.articles[0] }}.
+2. OPT ME OUT of any sale or sharing of my personal information, pursuant to Cal. Civ. Code § {{ loi.articles[1] }}.
+3. Direct any service providers or third parties with whom you have shared my information to do the same.
+
+To help you locate my records, my identifying information is below:
+
+{% include "_identite_en.txt.j2" %}
+
+Please confirm in writing once my information has been deleted and suppressed, and tell me the categories of personal information you held and the sources and third parties involved, as required under § 1798.110 and § 1798.115.
+
+Under § {{ loi.articles[2] }}, you must respond within {{ loi.delai_jours }} days. Please reply to this email address. Do not require me to create an account to exercise these rights.
+
+Thank you,
+{{ profil.prenom }} {{ profil.nom }}

@@ -1,0 +1,11 @@
+id: truthrecord-org
+nom: TruthRecord (We Inform LLC)
+domaines:
+- truthrecord.org
+pays: US
+categorie: people_search
+methode: formulaire
+formulaire_url: https://www.truthrecord.org/name_search/landing_page
+source_url: https://persprotect.com/data-broker-opt-out/truthrecord
+verifie_le: '2026-12-15'
+licence_source: Persprotect, CC BY 4.0

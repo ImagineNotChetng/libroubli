@@ -1,0 +1,12 @@
+id: phonenumberinfo-us
+nom: PhoneNumberInfo.us
+domaines:
+- phonenumberinfo.us
+pays: US
+categorie: people_search
+methode: email
+email: info@phonenumberinfo.us
+formulaire_url: https://phonenumberinfo.us/contact.php
+source_url: https://phonenumberinfo.us/contact.php
+verifie_le: '2026-12-15'
+licence_source: Persprotect, CC BY 4.0

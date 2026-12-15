@@ -1,0 +1,12 @@
+id: infotracer-com
+nom: InfoTracer
+domaines:
+- infotracer.com
+pays: US
+categorie: people_search
+methode: email
+email: privacy@infotracer.com
+formulaire_url: https://infotracer.com/optout/
+source_url: https://persprotect.com/data-broker-opt-out/infotracer
+verifie_le: '2026-12-15'
+licence_source: Persprotect, CC BY 4.0

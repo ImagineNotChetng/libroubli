@@ -1,0 +1,11 @@
+id: numberville-com
+nom: Numberville
+domaines:
+- numberville.com
+pays: US
+categorie: people_search
+methode: formulaire
+formulaire_url: https://numberville.com/
+source_url: https://numberville.com/
+verifie_le: '2026-12-15'
+licence_source: Persprotect, CC BY 4.0

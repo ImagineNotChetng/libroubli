@@ -1,0 +1,12 @@
+id: scribd-com
+nom: Scribd, Inc.
+domaines:
+- scribd.com
+pays: US
+categorie: people_search
+methode: email
+email: privacy@scribd.com
+formulaire_url: https://www.scribd.com/document/253240908/Opt-Out-Form
+source_url: https://www.scribd.com/document/253240908/Opt-Out-Form
+verifie_le: '2026-12-15'
+licence_source: Persprotect, CC BY 4.0

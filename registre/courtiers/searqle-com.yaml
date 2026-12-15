@@ -1,0 +1,12 @@
+id: searqle-com
+nom: Searqle
+domaines:
+- searqle.com
+pays: US
+categorie: people_search
+methode: email
+email: support@searqle.com
+formulaire_url: https://searqle.com/opt-out-information/
+source_url: https://searqle.com/opt-out-information/
+verifie_le: '2026-12-15'
+licence_source: Persprotect, CC BY 4.0

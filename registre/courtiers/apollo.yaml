@@ -1,0 +1,12 @@
+id: apollo
+nom: Apollo.io
+domaines: [apollo.io]
+pays: US
+categorie: b2b_contacts
+methode: email
+email: privacy@apollo.io
+formulaire_url: https://www.apollo.io/privacy-policy/remove
+source_url: https://www.apollo.io/privacy-policy
+verifie_le: "2026-12-15"
+vise_ue: true
+notes: "Email et page de retrait cités dans la politique de confidentialité d'Apollo."

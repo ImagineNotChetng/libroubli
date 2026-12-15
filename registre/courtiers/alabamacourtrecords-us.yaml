@@ -1,0 +1,13 @@
+id: alabamacourtrecords-us
+nom: StateRecords.org network
+domaines:
+- alabamacourtrecords.us
+pays: US
+categorie: people_search
+methode: email
+email: privacy@courtrecords.us
+formulaire_url: https://alabamacourtrecords.us/optout/
+source_url: https://alabamacourtrecords.us/optout/
+verifie_le: '2026-12-15'
+groupe: courtrecords-us
+licence_source: Persprotect, CC BY 4.0

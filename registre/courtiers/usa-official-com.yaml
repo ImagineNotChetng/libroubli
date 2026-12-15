@@ -1,0 +1,12 @@
+id: usa-official-com
+nom: USA Public Data Search
+domaines:
+- usa-official.com
+pays: US
+categorie: people_search
+methode: email
+email: support@usa-official.com
+formulaire_url: https://usa-official.com/optout
+source_url: https://usa-official.com/optout
+verifie_le: '2026-12-15'
+licence_source: Persprotect, CC BY 4.0

@@ -1,0 +1,11 @@
+id: zabasearch-com
+nom: ZabaSearch (PeopleConnect/Intelius)
+domaines:
+- zabasearch.com
+pays: US
+categorie: people_search
+methode: formulaire
+formulaire_url: https://suppression.peopleconnect.us/
+source_url: https://persprotect.com/data-broker-opt-out/zabasearch
+verifie_le: '2026-12-15'
+licence_source: Persprotect, CC BY 4.0

@@ -1,0 +1,12 @@
+id: njpropertyrecords-com
+nom: NJPropertyRecords
+domaines:
+- njpropertyrecords.com
+pays: US
+categorie: people_search
+methode: email
+email: Support@NJPropertyRecords.com
+formulaire_url: https://njpropertyrecords.com/redaction
+source_url: https://njpropertyrecords.com/redaction
+verifie_le: '2026-12-15'
+licence_source: Persprotect, CC BY 4.0

@@ -1,0 +1,12 @@
+id: wyty-com
+nom: Wyty
+domaines:
+- wyty.com
+pays: US
+categorie: people_search
+methode: email
+email: support@wyty.com
+formulaire_url: https://www.wyty.com/remove/
+source_url: https://www.wyty.com/remove/
+verifie_le: '2026-12-15'
+licence_source: Persprotect, CC BY 4.0

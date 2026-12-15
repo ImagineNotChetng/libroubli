@@ -1,0 +1,12 @@
+id: neustar-com
+nom: Neustar (TransUnion)
+domaines:
+- neustar.com
+pays: US
+categorie: people_search
+methode: email
+email: privacy@team.neustar
+formulaire_url: https://privacychoices.home.neustar/
+source_url: https://privacychoices.home.neustar/
+verifie_le: '2026-12-15'
+licence_source: Persprotect, CC BY 4.0

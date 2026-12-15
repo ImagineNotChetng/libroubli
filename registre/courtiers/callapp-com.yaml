@@ -1,0 +1,12 @@
+id: callapp-com
+nom: CallApp Software Ltd.
+domaines:
+- callapp.com
+pays: US
+categorie: people_search
+methode: email
+email: support@callapp.com
+formulaire_url: https://callapp.com/support/can-i-wipe-my-information-from-callapp-2
+source_url: https://callapp.com/support/can-i-wipe-my-information-from-callapp-2
+verifie_le: '2026-12-15'
+licence_source: Persprotect, CC BY 4.0

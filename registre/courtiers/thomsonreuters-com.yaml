@@ -1,0 +1,12 @@
+id: thomsonreuters-com
+nom: Thomson Reuters (CLEAR)
+domaines:
+- thomsonreuters.com
+pays: US
+categorie: people_search
+methode: email
+email: privacy.issues@thomsonreuters.com
+formulaire_url: https://privacyportal.onetrust.com/webform/dbf5ae8a-0a6a-4f4b-b527-7f94d0de6bbc/170d8ef9-9f1c-45f6-b338-9f3fb30c801e
+source_url: https://privacyportal.onetrust.com/webform/dbf5ae8a-0a6a-4f4b-b527-7f94d0de6bbc/170d8ef9-9f1c-45f6-b338-9f3fb30c801e
+verifie_le: '2026-12-15'
+licence_source: Persprotect, CC BY 4.0

@@ -1,0 +1,12 @@
+id: towerdata-com
+nom: TowerData, Inc.
+domaines:
+- towerdata.com
+pays: US
+categorie: people_search
+methode: email
+email: privacy@towerdata.com
+formulaire_url: https://www.towerdata.com/ccpa-form
+source_url: https://www.towerdata.com/ccpa-form
+verifie_le: '2026-12-15'
+licence_source: Persprotect, CC BY 4.0

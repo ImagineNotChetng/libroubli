@@ -1,0 +1,17 @@
+To the Privacy Team at {{ noms_courtiers }},
+
+On {{ date_envoi }}, I submitted a data deletion and opt-out request (Reference: {{ ref }}). The {{ loi.delai_jours }} days the CCPA allows for a response (Cal. Civ. Code § {{ loi.articles[2] }}) have passed and I have not received confirmation that my data has been deleted.
+
+This is a formal follow-up. If I do not receive confirmation of deletion within 10 business days of this message, I will file a complaint with the California Privacy Protection Agency ({{ choix.autorite_id | upper }}) and with the California Attorney General.
+
+Original request details:
+- Date submitted: {{ date_envoi }}
+- Reference ID: {{ ref }}
+- Requested action: deletion of all personal information and opt-out of sale or sharing
+
+My identifying information, as a reminder:
+
+{% include "_identite_en.txt.j2" %}
+
+Sincerely,
+{{ profil.prenom }} {{ profil.nom }}

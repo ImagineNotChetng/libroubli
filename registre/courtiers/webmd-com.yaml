@@ -1,0 +1,12 @@
+id: webmd-com
+nom: WebMD Health Corp.
+domaines:
+- webmd.com
+pays: US
+categorie: people_search
+methode: email
+email: privacy@webmd.com
+formulaire_url: https://www.webmd.com/about-webmd-policies/about-ccpa-do-not-sell
+source_url: https://www.webmd.com/about-webmd-policies/about-ccpa-do-not-sell
+verifie_le: '2026-12-15'
+licence_source: Persprotect, CC BY 4.0

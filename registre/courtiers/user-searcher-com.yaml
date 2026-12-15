@@ -1,0 +1,12 @@
+id: user-searcher-com
+nom: User-Searcher
+domaines:
+- user-searcher.com
+pays: US
+categorie: people_search
+methode: email
+email: admin@user-searcher.com
+formulaire_url: https://blog.user-searcher.com/policy
+source_url: https://blog.user-searcher.com/policy
+verifie_le: '2026-12-15'
+licence_source: Persprotect, CC BY 4.0

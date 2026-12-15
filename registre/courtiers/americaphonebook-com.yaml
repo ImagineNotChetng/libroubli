@@ -1,0 +1,11 @@
+id: americaphonebook-com
+nom: AmericaPhoneBook
+domaines:
+- americaphonebook.com
+pays: US
+categorie: people_search
+methode: formulaire
+formulaire_url: https://www.americaphonebook.com/contact.php
+source_url: https://persprotect.com/data-broker-opt-out/americaphonebook
+verifie_le: '2026-12-15'
+licence_source: Persprotect, CC BY 4.0

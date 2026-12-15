@@ -1,0 +1,11 @@
+id: searchpublicrecords-com
+nom: SearchPublicRecords
+domaines:
+- searchpublicrecords.com
+pays: US
+categorie: people_search
+methode: formulaire
+formulaire_url: https://www.searchpublicrecords.com/help-center/privacy-requests
+source_url: https://persprotect.com/data-broker-opt-out/searchpublicrecords
+verifie_le: '2026-12-15'
+licence_source: Persprotect, CC BY 4.0

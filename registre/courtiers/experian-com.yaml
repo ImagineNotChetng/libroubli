@@ -1,0 +1,11 @@
+id: experian-com
+nom: Experian
+domaines:
+- experian.com
+pays: US
+categorie: people_search
+methode: formulaire
+formulaire_url: https://www.experian.com/privacy/opting_out
+source_url: https://persprotect.com/data-broker-opt-out/experianmarketingservices
+verifie_le: '2026-12-15'
+licence_source: Persprotect, CC BY 4.0

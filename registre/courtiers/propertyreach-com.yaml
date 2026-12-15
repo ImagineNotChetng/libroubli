@@ -1,0 +1,12 @@
+id: propertyreach-com
+nom: PropertyReach
+domaines:
+- propertyreach.com
+pays: US
+categorie: people_search
+methode: email
+email: compliance@propertyreach.com
+formulaire_url: https://www.propertyreach.com/privacy-rights
+source_url: https://www.propertyreach.com/privacy-rights
+verifie_le: '2026-12-15'
+licence_source: Persprotect, CC BY 4.0

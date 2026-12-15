@@ -1,0 +1,12 @@
+id: thedatatrust-com
+nom: Data Trust
+domaines:
+- thedatatrust.com
+pays: US
+categorie: people_search
+methode: email
+email: info@thedatatrust.com
+formulaire_url: https://thedatatrust.com/do-not-sell-my-personal-information/
+source_url: https://thedatatrust.com/do-not-sell-my-personal-information/
+verifie_le: '2026-12-15'
+licence_source: Persprotect, CC BY 4.0

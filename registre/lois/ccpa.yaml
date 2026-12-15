@@ -1,0 +1,7 @@
+id: ccpa
+nom: California Consumer Privacy Act (CCPA/CPRA)
+articles: ["1798.105", "1798.120", "1798.130"]
+delai_jours: 45
+prolongation_jours: 45
+autorite_par_defaut: cppa
+langues: [en]

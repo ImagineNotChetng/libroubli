@@ -1,0 +1,11 @@
+id: peoplesearchexpert-com
+nom: People Search Expert
+domaines:
+- peoplesearchexpert.com
+pays: US
+categorie: people_search
+methode: formulaire
+formulaire_url: https://www.peoplesearchexpert.com/
+source_url: https://persprotect.com/data-broker-opt-out/peoplesearchexpert
+verifie_le: '2026-12-15'
+licence_source: Persprotect, CC BY 4.0

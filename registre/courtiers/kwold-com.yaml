@@ -1,0 +1,11 @@
+id: kwold-com
+nom: Veriforia/Dataveria network
+domaines:
+- kwold.com
+pays: US
+categorie: people_search
+methode: formulaire
+formulaire_url: https://kwold.com/ns/control/privacy
+source_url: https://kwold.com/ns/control/privacy
+verifie_le: '2026-12-15'
+licence_source: Persprotect, CC BY 4.0

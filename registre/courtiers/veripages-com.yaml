@@ -1,0 +1,11 @@
+id: veripages-com
+nom: Veripages
+domaines:
+- veripages.com
+pays: US
+categorie: people_search
+methode: formulaire
+formulaire_url: https://veripages.com/inner/control-privacy
+source_url: https://persprotect.com/data-broker-opt-out/veripages
+verifie_le: '2026-12-15'
+licence_source: Persprotect, CC BY 4.0

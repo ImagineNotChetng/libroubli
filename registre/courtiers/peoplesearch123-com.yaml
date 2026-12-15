@@ -1,0 +1,11 @@
+id: peoplesearch123-com
+nom: Infomatics LLC network
+domaines:
+- peoplesearch123.com
+pays: US
+categorie: people_search
+methode: formulaire
+formulaire_url: https://www.peoplesearch123.com/optOut/name/landing
+source_url: https://persprotect.com/data-broker-opt-out/peoplesearch123
+verifie_le: '2026-12-15'
+licence_source: Persprotect, CC BY 4.0

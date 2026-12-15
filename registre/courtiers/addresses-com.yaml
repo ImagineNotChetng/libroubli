@@ -1,0 +1,11 @@
+id: addresses-com
+nom: Intelius / PeopleConnect
+domaines:
+- addresses.com
+pays: US
+categorie: people_search
+methode: formulaire
+formulaire_url: https://suppression.peopleconnect.us/?brand=Intelius
+source_url: https://persprotect.com/data-broker-opt-out/addressescom
+verifie_le: '2026-12-15'
+licence_source: Persprotect, CC BY 4.0

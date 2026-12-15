@@ -1,0 +1,11 @@
+id: vericora-com
+nom: Veriforia/Dataveria network
+domaines:
+- vericora.com
+pays: US
+categorie: people_search
+methode: formulaire
+formulaire_url: https://vericora.com/ng/control/privacy
+source_url: https://vericora.com/ng/control/privacy
+verifie_le: '2026-12-15'
+licence_source: Persprotect, CC BY 4.0

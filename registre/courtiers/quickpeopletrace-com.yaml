@@ -1,0 +1,11 @@
+id: quickpeopletrace-com
+nom: QuickPeopleTrace (PeopleFinders)
+domaines:
+- quickpeopletrace.com
+pays: US
+categorie: people_search
+methode: email
+email: clients@quickpeopletrace.com
+source_url: https://persprotect.com/data-broker-opt-out/quickpeopletrace
+verifie_le: '2026-12-15'
+licence_source: Persprotect, CC BY 4.0

@@ -1,0 +1,11 @@
+id: checkpeople-com
+nom: CheckPeople
+domaines:
+- checkpeople.com
+pays: US
+categorie: people_search
+methode: formulaire
+formulaire_url: https://checkpeople.com/do-not-sell-info
+source_url: https://persprotect.com/data-broker-opt-out/checkpeople
+verifie_le: '2026-12-15'
+licence_source: Persprotect, CC BY 4.0

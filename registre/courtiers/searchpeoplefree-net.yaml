@@ -1,0 +1,12 @@
+id: searchpeoplefree-net
+nom: SearchPeopleFree.net
+domaines:
+- searchpeoplefree.net
+pays: US
+categorie: people_search
+methode: email
+email: support@searchpeoplefree.net
+formulaire_url: https://searchpeoplefree.net/resource/remove-my-info
+source_url: https://persprotect.com/data-broker-opt-out/searchpeoplefreenet
+verifie_le: '2026-12-15'
+licence_source: Persprotect, CC BY 4.0

@@ -1,0 +1,12 @@
+id: voterrecords-com
+nom: VoterRecords.com
+domaines:
+- voterrecords.com
+pays: US
+categorie: people_search
+methode: email
+email: admin@voterrecords.com
+formulaire_url: https://voterrecords.com/faq
+source_url: https://persprotect.com/data-broker-opt-out/voterrecords
+verifie_le: '2026-12-15'
+licence_source: Persprotect, CC BY 4.0

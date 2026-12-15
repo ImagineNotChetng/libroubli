@@ -1,0 +1,11 @@
+id: nationalpublicdata-com
+nom: National Public Data
+domaines:
+- nationalpublicdata.com
+pays: US
+categorie: people_search
+methode: formulaire
+formulaire_url: https://nationalpublicdata.com/optout.html
+source_url: https://nationalpublicdata.com/optout.html
+verifie_le: '2026-12-15'
+licence_source: Persprotect, CC BY 4.0

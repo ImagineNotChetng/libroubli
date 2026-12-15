@@ -1,0 +1,13 @@
+id: washingtonarrests-org
+nom: Arrests.org (1337 Services LLC)
+domaines:
+- washingtonarrests.org
+pays: US
+categorie: people_search
+methode: email
+email: privacy@arrests.org
+formulaire_url: https://www.washingtonarrests.org/request-portal
+source_url: https://www.washingtonarrests.org/request-portal
+verifie_le: '2026-12-15'
+groupe: arrests-org
+licence_source: Persprotect, CC BY 4.0

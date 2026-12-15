@@ -1,0 +1,12 @@
+id: thepublicindex-org
+nom: ThePublicIndex
+domaines:
+- thepublicindex.org
+pays: US
+categorie: people_search
+methode: email
+email: support@thepublicindex.org
+formulaire_url: https://thepublicindex.org/optout
+source_url: https://thepublicindex.org/optout
+verifie_le: '2026-12-15'
+licence_source: Persprotect, CC BY 4.0

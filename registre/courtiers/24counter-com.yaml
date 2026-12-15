@@ -1,0 +1,11 @@
+id: 24counter-com
+nom: 24Counter
+domaines:
+- 24counter.com
+pays: US
+categorie: people_search
+methode: formulaire
+formulaire_url: https://24counter.com/opt-out/
+source_url: https://24counter.com/opt-out/
+verifie_le: '2026-12-15'
+licence_source: Persprotect, CC BY 4.0

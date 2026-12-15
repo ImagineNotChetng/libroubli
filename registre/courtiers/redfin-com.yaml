@@ -1,0 +1,12 @@
+id: redfin-com
+nom: Redfin Corporation
+domaines:
+- redfin.com
+pays: US
+categorie: people_search
+methode: email
+email: privacy@redfin.com
+formulaire_url: https://support.redfin.com/hc/en-us/articles/38493151019419
+source_url: https://support.redfin.com/hc/en-us/articles/38493151019419
+verifie_le: '2026-12-15'
+licence_source: Persprotect, CC BY 4.0

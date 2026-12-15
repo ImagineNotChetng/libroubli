@@ -1,0 +1,12 @@
+id: searchsystems-net
+nom: Search Systems (directory of links)
+domaines:
+- searchsystems.net
+pays: US
+categorie: people_search
+methode: email
+email: webmaster@searchsystems.net
+formulaire_url: https://publicrecords.searchsystems.net/opt-out.php
+source_url: https://publicrecords.searchsystems.net/opt-out.php
+verifie_le: '2026-12-15'
+licence_source: Persprotect, CC BY 4.0

@@ -1,0 +1,13 @@
+id: californialicensing-org
+nom: CaliforniaLicensing.org (LicenseData)
+domaines:
+- californialicensing.org
+pays: US
+categorie: people_search
+methode: email
+email: contact@licensedata.org
+formulaire_url: http://www.californialicensing.org/about#contact
+source_url: http://www.californialicensing.org/about#contact
+verifie_le: '2026-12-15'
+groupe: licensedata-org
+licence_source: Persprotect, CC BY 4.0

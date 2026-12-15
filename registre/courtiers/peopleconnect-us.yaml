@@ -1,0 +1,12 @@
+id: peopleconnect-us
+nom: PeopleConnect, Inc.
+domaines:
+- peopleconnect.us
+pays: US
+categorie: people_search
+methode: email
+email: privacy@peopleconnect.us
+formulaire_url: https://peopleconnect.us/california-privacy-rights-disclosure
+source_url: https://peopleconnect.us/california-privacy-rights-disclosure
+verifie_le: '2026-12-15'
+licence_source: Persprotect, CC BY 4.0

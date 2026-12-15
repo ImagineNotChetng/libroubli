@@ -1,0 +1,12 @@
+id: simplecontacts-com
+nom: SimpleContacts
+domaines:
+- simplecontacts.com
+pays: US
+categorie: people_search
+methode: email
+email: support@simplecontacts.com
+formulaire_url: https://www.simplecontacts.com/opt-out
+source_url: https://www.simplecontacts.com/opt-out
+verifie_le: '2026-12-15'
+licence_source: Persprotect, CC BY 4.0

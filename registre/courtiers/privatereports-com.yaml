@@ -1,0 +1,12 @@
+id: privatereports-com
+nom: Infomatics LLC network
+domaines:
+- privatereports.com
+pays: US
+categorie: people_search
+methode: email
+email: support@privatereports.com
+formulaire_url: https://www.privatereports.com/optOut/name/landingPage
+source_url: https://www.privatereports.com/optOut/name/landingPage
+verifie_le: '2026-12-15'
+licence_source: Persprotect, CC BY 4.0

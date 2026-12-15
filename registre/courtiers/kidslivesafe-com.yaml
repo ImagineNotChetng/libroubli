@@ -1,0 +1,11 @@
+id: kidslivesafe-com
+nom: Kids Live Safe
+domaines:
+- kidslivesafe.com
+pays: US
+categorie: people_search
+methode: formulaire
+formulaire_url: https://www.kidslivesafe.com/help-center/privacy-requests
+source_url: https://www.kidslivesafe.com/help-center/privacy-requests
+verifie_le: '2026-12-15'
+licence_source: Persprotect, CC BY 4.0

@@ -1,0 +1,12 @@
+id: fandom-com
+nom: Fandom, Inc.
+domaines:
+- fandom.com
+pays: US
+categorie: people_search
+methode: email
+email: support@fandom.com
+formulaire_url: https://itlaw.fandom.com/wiki/Opt-out
+source_url: https://itlaw.fandom.com/wiki/Opt-out
+verifie_le: '2026-12-15'
+licence_source: Persprotect, CC BY 4.0

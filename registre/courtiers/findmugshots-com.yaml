@@ -1,0 +1,11 @@
+id: findmugshots-com
+nom: FindMugshots
+domaines:
+- findmugshots.com
+pays: US
+categorie: people_search
+methode: formulaire
+formulaire_url: https://www.findmugshots.com/google_remove.php
+source_url: https://www.findmugshots.com/google_remove.php
+verifie_le: '2026-12-15'
+licence_source: Persprotect, CC BY 4.0

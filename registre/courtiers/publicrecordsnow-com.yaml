@@ -1,0 +1,11 @@
+id: publicrecordsnow-com
+nom: PublicRecordsNow (Confi-Chek)
+domaines:
+- publicrecordsnow.com
+pays: US
+categorie: people_search
+methode: formulaire
+formulaire_url: https://www.publicrecordsnow.com/static/view/optout/
+source_url: https://persprotect.com/data-broker-opt-out/publicrecordsnow
+verifie_le: '2026-12-15'
+licence_source: Persprotect, CC BY 4.0

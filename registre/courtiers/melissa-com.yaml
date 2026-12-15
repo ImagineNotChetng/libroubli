@@ -1,0 +1,12 @@
+id: melissa-com
+nom: Melissa
+domaines:
+- melissa.com
+pays: US
+categorie: people_search
+methode: email
+email: consumerrequest@melissa.com
+formulaire_url: https://apps.melissa.com/user/consumerprivacy.aspx
+source_url: https://apps.melissa.com/user/consumerprivacy.aspx
+verifie_le: '2026-12-15'
+licence_source: Persprotect, CC BY 4.0

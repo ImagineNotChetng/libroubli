@@ -1,0 +1,12 @@
+id: mississippipeoplerecords-org
+nom: Mississippi People Records
+domaines:
+- mississippipeoplerecords.org
+pays: US
+categorie: people_search
+methode: email
+email: privacy@mississippi.org
+formulaire_url: https://mississippipeoplerecords.org/privacy-policy
+source_url: https://mississippipeoplerecords.org/privacy-policy
+verifie_le: '2026-12-15'
+licence_source: Persprotect, CC BY 4.0

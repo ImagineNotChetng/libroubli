@@ -1,0 +1,13 @@
+id: peoplefinder-com
+nom: PeopleFinder (PeopleConnect)
+domaines:
+- peoplefinder.com
+pays: US
+categorie: people_search
+methode: email
+email: support@mailer.intelius.com
+formulaire_url: https://suppression.peopleconnect.us/login
+source_url: https://suppression.peopleconnect.us/login
+verifie_le: '2026-12-15'
+groupe: mailer-intelius-com
+licence_source: Persprotect, CC BY 4.0

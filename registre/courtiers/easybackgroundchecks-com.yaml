@@ -1,0 +1,12 @@
+id: easybackgroundchecks-com
+nom: EasyBackgroundChecks (Intelius)
+domaines:
+- easybackgroundchecks.com
+pays: US
+categorie: people_search
+methode: email
+email: priorityoptout@intelius.com
+formulaire_url: https://www.intelius.com/suppression-center/
+source_url: https://www.intelius.com/suppression-center/
+verifie_le: '2026-12-15'
+licence_source: Persprotect, CC BY 4.0

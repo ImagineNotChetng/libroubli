@@ -1,0 +1,12 @@
+id: freebackgroundchecks-com
+nom: FreeBackgroundChecks.com
+domaines:
+- freebackgroundchecks.com
+pays: US
+categorie: people_search
+methode: email
+email: privacy@freebackgroundchecks.com
+formulaire_url: https://freebackgroundchecks.com/optout/
+source_url: https://freebackgroundchecks.com/optout/
+verifie_le: '2026-12-15'
+licence_source: Persprotect, CC BY 4.0

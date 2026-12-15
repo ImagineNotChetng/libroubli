@@ -1,0 +1,11 @@
+id: publicdatadigger-com
+nom: PublicDataDigger
+domaines:
+- publicdatadigger.com
+pays: US
+categorie: people_search
+methode: formulaire
+formulaire_url: https://publicdatadigger.com/remove
+source_url: https://publicdatadigger.com/remove
+verifie_le: '2026-12-15'
+licence_source: Persprotect, CC BY 4.0

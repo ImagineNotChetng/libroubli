@@ -1,0 +1,11 @@
+id: usapeopledata-com
+nom: USAPeopleData (Intelius)
+domaines:
+- usapeopledata.com
+pays: US
+categorie: people_search
+methode: formulaire
+formulaire_url: http://www.usapeopledata.com/
+source_url: http://www.usapeopledata.com/
+verifie_le: '2026-12-15'
+licence_source: Persprotect, CC BY 4.0

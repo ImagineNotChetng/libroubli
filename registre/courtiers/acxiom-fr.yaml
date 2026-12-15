@@ -1,0 +1,12 @@
+id: acxiom-fr
+nom: Acxiom (France)
+domaines: [acxiom.com]
+pays: FR
+categorie: marketing
+methode: portail
+formulaire_url: https://www.acxiom.com/privacy/fr/
+source_url: https://www.acxiom.com/optout/
+verifie_le: "2026-12-15"
+vise_ue: true
+identifiants_requis: [adresse, telephone]
+notes: "Aucun email trouvé pour la France sur la page de retrait d'Acxiom ; la page /privacy/fr/ renvoie vers un formulaire OneTrust (création de compte demandée). Acxiom demande hors États-Unis : nom complet, pays de résidence, adresse postale et téléphone."

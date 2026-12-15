@@ -1,0 +1,12 @@
+id: idnotify-com
+nom: IDnotify
+domaines:
+- idnotify.com
+pays: US
+categorie: people_search
+methode: email
+email: memberservices@idnotify.com
+formulaire_url: https://portal.idnotify.com/privacy-policy
+source_url: https://portal.idnotify.com/privacy-policy
+verifie_le: '2026-12-15'
+licence_source: Persprotect, CC BY 4.0

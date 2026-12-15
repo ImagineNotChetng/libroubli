@@ -1,0 +1,12 @@
+id: publicreports-com
+nom: PublicReports (Intelius)
+domaines:
+- publicreports.com
+pays: US
+categorie: people_search
+methode: email
+email: csr@publicreports.com
+formulaire_url: https://www.publicreports.com/
+source_url: https://www.publicreports.com/
+verifie_le: '2026-12-15'
+licence_source: Persprotect, CC BY 4.0

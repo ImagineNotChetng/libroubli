@@ -1,0 +1,11 @@
+id: hpcc-usa-org
+nom: HPCC-USA (Online Phone Directory)
+domaines:
+- hpcc-usa.org
+pays: US
+categorie: people_search
+methode: formulaire
+formulaire_url: https://www.hpcc-usa.org/research/change-listing.html
+source_url: https://www.hpcc-usa.org/research/change-listing.html
+verifie_le: '2026-12-15'
+licence_source: Persprotect, CC BY 4.0

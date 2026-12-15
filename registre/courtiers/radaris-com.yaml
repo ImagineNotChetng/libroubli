@@ -1,0 +1,12 @@
+id: radaris-com
+nom: Radaris
+domaines:
+- radaris.com
+pays: US
+categorie: people_search
+methode: email
+email: support@radaris.com
+formulaire_url: https://radaris.com/control/privacy
+source_url: https://persprotect.com/data-broker-opt-out/radaris
+verifie_le: '2026-12-15'
+licence_source: Persprotect, CC BY 4.0

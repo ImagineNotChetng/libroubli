@@ -1,0 +1,12 @@
+id: fadv-com
+nom: First Advantage Corporation
+domaines:
+- fadv.com
+pays: US
+categorie: people_search
+methode: email
+email: privacy@fadv.com
+formulaire_url: https://fadv.com/privacy-center/non-us-residents/your-rights/
+source_url: https://fadv.com/privacy-center/non-us-residents/your-rights/
+verifie_le: '2026-12-15'
+licence_source: Persprotect, CC BY 4.0

@@ -1,0 +1,11 @@
+id: innovis-com
+nom: Innovis
+domaines:
+- innovis.com
+pays: US
+categorie: people_search
+methode: formulaire
+formulaire_url: https://www.innovis.com/personal/optOutOptIn
+source_url: https://www.innovis.com/personal/optOutOptIn
+verifie_le: '2026-12-15'
+licence_source: Persprotect, CC BY 4.0

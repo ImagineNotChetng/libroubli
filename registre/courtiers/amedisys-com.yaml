@@ -1,0 +1,12 @@
+id: amedisys-com
+nom: Amedisys, Inc.
+domaines:
+- amedisys.com
+pays: US
+categorie: people_search
+methode: email
+email: privacy@amedisys.com
+formulaire_url: https://cdn.amedisys.com/userfiles/CCPA%20Request%20Form.pdf
+source_url: https://cdn.amedisys.com/userfiles/CCPA%20Request%20Form.pdf
+verifie_le: '2026-12-15'
+licence_source: Persprotect, CC BY 4.0

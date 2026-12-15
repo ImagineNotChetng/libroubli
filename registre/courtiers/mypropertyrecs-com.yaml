@@ -1,0 +1,12 @@
+id: mypropertyrecs-com
+nom: PropertyRecs
+domaines:
+- mypropertyrecs.com
+pays: US
+categorie: people_search
+methode: email
+email: support@propertyrecs.com
+formulaire_url: https://dashboard.propertyrecs.com/opt-out
+source_url: https://dashboard.propertyrecs.com/opt-out
+verifie_le: '2026-12-15'
+licence_source: Persprotect, CC BY 4.0

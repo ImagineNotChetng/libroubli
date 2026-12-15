@@ -1,0 +1,11 @@
+id: findpeoplesearch-com
+nom: FindPeopleSearch
+domaines:
+- findpeoplesearch.com
+pays: US
+categorie: people_search
+methode: formulaire
+formulaire_url: http://www.findpeoplesearch.com/customerservice/
+source_url: https://persprotect.com/data-broker-opt-out/findpeoplesearch
+verifie_le: '2026-12-15'
+licence_source: Persprotect, CC BY 4.0

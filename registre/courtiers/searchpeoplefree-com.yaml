@@ -1,0 +1,11 @@
+id: searchpeoplefree-com
+nom: SearchPeopleFree
+domaines:
+- searchpeoplefree.com
+pays: US
+categorie: people_search
+methode: formulaire
+formulaire_url: https://www.searchpeoplefree.com/opt-out
+source_url: https://persprotect.com/data-broker-opt-out/searchpeoplefree
+verifie_le: '2026-12-15'
+licence_source: Persprotect, CC BY 4.0

@@ -1,0 +1,11 @@
+id: councilon-com
+nom: Veriforia/Dataveria network
+domaines:
+- councilon.com
+pays: US
+categorie: people_search
+methode: formulaire
+formulaire_url: https://councilon.com/ex/control/privacy
+source_url: https://persprotect.com/data-broker-opt-out/councilon
+verifie_le: '2026-12-15'
+licence_source: Persprotect, CC BY 4.0

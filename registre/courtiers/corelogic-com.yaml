@@ -1,0 +1,12 @@
+id: corelogic-com
+nom: CoreLogic (Cotality)
+domaines:
+- corelogic.com
+pays: US
+categorie: people_search
+methode: email
+email: privacy@corelogic.com
+formulaire_url: https://www.corelogic.com/ccpa
+source_url: https://www.corelogic.com/ccpa
+verifie_le: '2026-12-15'
+licence_source: Persprotect, CC BY 4.0

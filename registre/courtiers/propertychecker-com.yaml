@@ -1,0 +1,12 @@
+id: propertychecker-com
+nom: PropertyChecker.com
+domaines:
+- propertychecker.com
+pays: US
+categorie: people_search
+methode: email
+email: privacy@propertychecker.com
+formulaire_url: https://propertychecker.com/optout
+source_url: https://propertychecker.com/optout
+verifie_le: '2026-12-15'
+licence_source: Persprotect, CC BY 4.0

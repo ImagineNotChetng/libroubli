@@ -1,0 +1,11 @@
+id: namesandfacts-com
+nom: Names and Facts
+domaines:
+- namesandfacts.com
+pays: US
+categorie: people_search
+methode: formulaire
+formulaire_url: https://namesandfacts.com/do-not-sell-my-info
+source_url: https://namesandfacts.com/do-not-sell-my-info
+verifie_le: '2026-12-15'
+licence_source: Persprotect, CC BY 4.0

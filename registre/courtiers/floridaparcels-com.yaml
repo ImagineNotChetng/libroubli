@@ -1,0 +1,12 @@
+id: floridaparcels-com
+nom: FloridaParcels.com
+domaines:
+- floridaparcels.com
+pays: US
+categorie: people_search
+methode: email
+email: info@areaplot.com
+formulaire_url: https://floridaparcels.com/redaction/
+source_url: https://floridaparcels.com/redaction/
+verifie_le: '2026-12-15'
+licence_source: Persprotect, CC BY 4.0

@@ -1,0 +1,12 @@
+id: nielsen-com
+nom: Nielsen
+domaines:
+- nielsen.com
+pays: US
+categorie: people_search
+methode: email
+email: privacy.department@nielsen.com
+formulaire_url: https://sites.nielsen.com/legal/privacy-statement/exelate-privacy-policy/opt-in-opt-out/
+source_url: https://sites.nielsen.com/legal/privacy-statement/exelate-privacy-policy/opt-in-opt-out/
+verifie_le: '2026-12-15'
+licence_source: Persprotect, CC BY 4.0

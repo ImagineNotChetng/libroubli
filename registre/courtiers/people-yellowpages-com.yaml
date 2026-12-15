@@ -1,0 +1,13 @@
+id: people-yellowpages-com
+nom: YellowPages People (Intelius data)
+domaines:
+- people.yellowpages.com
+pays: US
+categorie: people_search
+methode: email
+email: ypcsupport@yp.com
+formulaire_url: https://suppression.peopleconnect.us/
+source_url: https://suppression.peopleconnect.us/
+verifie_le: '2026-12-15'
+groupe: yp-com
+licence_source: Persprotect, CC BY 4.0

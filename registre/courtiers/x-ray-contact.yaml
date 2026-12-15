@@ -1,0 +1,12 @@
+id: x-ray-contact
+nom: X-Ray Contact
+domaines:
+- x-ray.contact
+pays: US
+categorie: people_search
+methode: email
+email: support@x-ray.contact
+formulaire_url: https://x-ray.contact/blog/x-ray-contact-privacy-policy-update-account-deletion/
+source_url: https://x-ray.contact/blog/x-ray-contact-privacy-policy-update-account-deletion/
+verifie_le: '2026-12-15'
+licence_source: Persprotect, CC BY 4.0

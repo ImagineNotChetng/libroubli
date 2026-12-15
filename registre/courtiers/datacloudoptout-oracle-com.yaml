@@ -1,0 +1,12 @@
+id: datacloudoptout-oracle-com
+nom: Oracle Data Cloud (Datalogix/BlueKai)
+domaines:
+- datacloudoptout.oracle.com
+pays: US
+categorie: people_search
+methode: email
+email: privacy_ww@oracle.com
+formulaire_url: https://datacloudoptout.oracle.com/
+source_url: https://datacloudoptout.oracle.com/
+verifie_le: '2026-12-15'
+licence_source: Persprotect, CC BY 4.0

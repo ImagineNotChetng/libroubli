@@ -1,0 +1,11 @@
+id: californiaarrestrecords-org
+nom: Arrests.org-style site
+domaines:
+- californiaarrestrecords.org
+pays: US
+categorie: people_search
+methode: formulaire
+formulaire_url: https://www.californiaarrestrecords.org/request-portal
+source_url: https://www.californiaarrestrecords.org/request-portal
+verifie_le: '2026-12-15'
+licence_source: Persprotect, CC BY 4.0

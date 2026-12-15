@@ -1,0 +1,12 @@
+id: thebump-com
+nom: The Bump
+domaines:
+- thebump.com
+pays: US
+categorie: people_search
+methode: email
+email: support@thebump.com
+formulaire_url: https://support.thebump.com/hc/en-us/articles/34980593049748
+source_url: https://support.thebump.com/hc/en-us/articles/34980593049748
+verifie_le: '2026-12-15'
+licence_source: Persprotect, CC BY 4.0

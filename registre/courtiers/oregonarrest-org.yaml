@@ -1,0 +1,13 @@
+id: oregonarrest-org
+nom: Arrests.org (1337 Services LLC)
+domaines:
+- oregonarrest.org
+pays: US
+categorie: people_search
+methode: email
+email: privacy@arrests.org
+formulaire_url: https://www.oregonarrest.org/request-portal
+source_url: https://www.oregonarrest.org/request-portal
+verifie_le: '2026-12-15'
+groupe: arrests-org
+licence_source: Persprotect, CC BY 4.0

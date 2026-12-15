@@ -1,0 +1,7 @@
+id: volontaire
+nom: Demande de retrait volontaire (sans fondement légal)
+articles: []
+delai_jours: 30
+prolongation_jours: 0
+autorite_par_defaut: null
+langues: [en]

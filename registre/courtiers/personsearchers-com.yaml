@@ -1,0 +1,12 @@
+id: personsearchers-com
+nom: Infomatics LLC network
+domaines:
+- personsearchers.com
+pays: US
+categorie: people_search
+methode: email
+email: support@personsearchers.com
+formulaire_url: https://www.personsearchers.com/optOut/name/landing
+source_url: https://persprotect.com/data-broker-opt-out/personsearchers
+verifie_le: '2026-12-15'
+licence_source: Persprotect, CC BY 4.0

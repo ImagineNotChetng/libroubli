@@ -1,0 +1,13 @@
+id: snoopstation-com
+nom: Snoopstation (Intelius)
+domaines:
+- snoopstation.com
+pays: US
+categorie: people_search
+methode: email
+email: support@mailer.intelius.com
+formulaire_url: https://www.intelius.com/privacy-center
+source_url: https://www.intelius.com/privacy-center
+verifie_le: '2026-12-15'
+groupe: mailer-intelius-com
+licence_source: Persprotect, CC BY 4.0

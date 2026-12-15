@@ -1,0 +1,11 @@
+id: criminalpages-com
+nom: CriminalPages (InfoTracer-linked)
+domaines:
+- criminalpages.com
+pays: US
+categorie: people_search
+methode: formulaire
+formulaire_url: https://members.criminalpages.com/customer/opt-out
+source_url: https://members.criminalpages.com/customer/opt-out
+verifie_le: '2026-12-15'
+licence_source: Persprotect, CC BY 4.0

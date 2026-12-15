@@ -1,0 +1,12 @@
+id: subsplash-com
+nom: Subsplash
+domaines:
+- subsplash.com
+pays: US
+categorie: people_search
+methode: email
+email: support@subsplash.com
+formulaire_url: https://www.subsplash.com/legal/privacy
+source_url: https://www.subsplash.com/legal/privacy
+verifie_le: '2026-12-15'
+licence_source: Persprotect, CC BY 4.0

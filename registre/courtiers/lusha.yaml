@@ -1,0 +1,11 @@
+id: lusha
+nom: Lusha
+domaines: [lusha.com]
+pays: US
+categorie: b2b_contacts
+methode: formulaire
+formulaire_url: https://www.lusha.com/privacy-center/request-removal/
+source_url: https://www.lusha.com/legal/privacy-policy/
+verifie_le: "2026-12-15"
+vise_ue: true
+notes: "Adresse email de la politique de confidentialité masquée à la lecture ; non confirmée, donc passage par le formulaire de retrait officiel."

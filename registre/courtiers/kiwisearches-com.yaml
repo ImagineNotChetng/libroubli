@@ -1,0 +1,12 @@
+id: kiwisearches-com
+nom: Kiwi Searches
+domaines:
+- kiwisearches.com
+pays: US
+categorie: people_search
+methode: email
+email: support@kiwisearches.com
+formulaire_url: https://kiwisearches.com/privacy
+source_url: https://kiwisearches.com/privacy
+verifie_le: '2026-12-15'
+licence_source: Persprotect, CC BY 4.0

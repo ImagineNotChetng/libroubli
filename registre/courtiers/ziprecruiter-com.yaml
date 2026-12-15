@@ -1,0 +1,12 @@
+id: ziprecruiter-com
+nom: ZipRecruiter, Inc.
+domaines:
+- ziprecruiter.com
+pays: US
+categorie: people_search
+methode: email
+email: dsars@ziprecruiter.com
+formulaire_url: https://www.ziprecruiter.com/ccpa-opt-out
+source_url: https://www.ziprecruiter.com/ccpa-opt-out
+verifie_le: '2026-12-15'
+licence_source: Persprotect, CC BY 4.0

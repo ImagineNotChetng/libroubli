@@ -1,0 +1,11 @@
+id: backgroundcheckers-net
+nom: BackgroundCheckers
+domaines:
+- backgroundcheckers.net
+pays: US
+categorie: people_search
+methode: formulaire
+formulaire_url: https://www.backgroundcheckers.net/optOut/name/landing
+source_url: https://persprotect.com/data-broker-opt-out/backgroundcheckers
+verifie_le: '2026-12-15'
+licence_source: Persprotect, CC BY 4.0

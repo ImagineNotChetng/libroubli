@@ -1,0 +1,12 @@
+id: verifyrecords-com
+nom: VerifyRecords (InfoPay)
+domaines:
+- verifyrecords.com
+pays: US
+categorie: people_search
+methode: email
+email: support@verifyrecords.com
+formulaire_url: https://verifyrecords.com/optout.html
+source_url: https://verifyrecords.com/optout.html
+verifie_le: '2026-12-15'
+licence_source: Persprotect, CC BY 4.0

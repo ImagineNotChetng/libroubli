@@ -1,0 +1,12 @@
+id: foller-me
+nom: Foller.me
+domaines:
+- foller.me
+pays: US
+categorie: people_search
+methode: email
+email: support@foller.me
+formulaire_url: https://www.foller.me/do-not-sell
+source_url: https://www.foller.me/do-not-sell
+verifie_le: '2026-12-15'
+licence_source: Persprotect, CC BY 4.0

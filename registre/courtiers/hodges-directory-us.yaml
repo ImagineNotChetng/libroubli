@@ -1,0 +1,11 @@
+id: hodges-directory-us
+nom: Hodges Directory
+domaines:
+- hodges-directory.us
+pays: US
+categorie: people_search
+methode: formulaire
+formulaire_url: https://hodges-directory.us/
+source_url: https://hodges-directory.us/
+verifie_le: '2026-12-15'
+licence_source: Persprotect, CC BY 4.0

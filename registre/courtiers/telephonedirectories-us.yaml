@@ -1,0 +1,13 @@
+id: telephonedirectories-us
+nom: Telephone Directories
+domaines:
+- telephonedirectories.us
+pays: US
+categorie: people_search
+methode: email
+email: support@telephonedirectories.us
+formulaire_url: https://www.telephonedirectories.us/Edit_Records
+source_url: https://www.telephonedirectories.us/Edit_Records
+verifie_le: '2026-12-15'
+groupe: telephonedirectories-us
+licence_source: Persprotect, CC BY 4.0

@@ -1,0 +1,20 @@
+To the Data Protection Officer at {{ noms_courtiers }},
+
+{% if choix.retrait_volontaire %}I am writing as the individual whose data is at issue. I understand that you may consider the GDPR not to apply to your processing of my data. I therefore ask you, as a courtesy and without relying on any statutory right, to erase all personal data you hold concerning me and to stop processing it for direct marketing, profiling or resale.
+{% else %}I am submitting this request as the data subject under the EU General Data Protection Regulation. As an EU resident, the GDPR applies to your processing of my data (Article 3.2).
+
+I exercise my right to erasure under Article 17 and request that you erase all personal data you hold concerning me without undue delay. I also object, under Article 21, to any processing of my personal data for direct marketing, profiling or resale.
+{% endif %}
+I am making this request on my own behalf.
+
+To help you locate my records, my identifying information is below:
+
+{% include "_identite_en.txt.j2" %}
+
+{% if choix.retrait_volontaire %}Please confirm the erasure in writing to this email address. I would appreciate a reply within {{ choix.delai_jours }} days. Please do not require me to create an account.
+{% else %}Under Article 12(3), you must respond within one month. Under Article 15, please also confirm the categories of my personal data you processed, the recipients and the sources. Please confirm the erasure in writing to this email address, and inform any recipients of my data of this erasure under Article 19. Please do not require me to create an account to exercise these rights.
+{% endif %}
+The information above is provided solely to process this request and must not be used for any other purpose.
+
+Thank you,
+{{ profil.prenom }} {{ profil.nom }}

@@ -1,0 +1,12 @@
+id: instantcheckspy-com
+nom: InstantCheckSpy (TruthFinder)
+domaines:
+- instantcheckspy.com
+pays: US
+categorie: people_search
+methode: email
+email: privacy@truthfinder.com
+formulaire_url: https://www.truthfinder.com/privacy-center
+source_url: https://www.truthfinder.com/privacy-center
+verifie_le: '2026-12-15'
+licence_source: Persprotect, CC BY 4.0

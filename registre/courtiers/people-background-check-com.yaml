@@ -1,0 +1,11 @@
+id: people-background-check-com
+nom: People-Background-Check
+domaines:
+- people-background-check.com
+pays: US
+categorie: people_search
+methode: formulaire
+formulaire_url: https://www.people-background-check.com/
+source_url: https://persprotect.com/data-broker-opt-out/peoplebackgroundcheck
+verifie_le: '2026-12-15'
+licence_source: Persprotect, CC BY 4.0

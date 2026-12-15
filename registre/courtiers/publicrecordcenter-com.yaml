@@ -1,0 +1,11 @@
+id: publicrecordcenter-com
+nom: PublicRecordCenter.com
+domaines:
+- publicrecordcenter.com
+pays: US
+categorie: people_search
+methode: formulaire
+formulaire_url: https://www.publicrecordcenter.com/remove.html
+source_url: https://www.publicrecordcenter.com/remove.html
+verifie_le: '2026-12-15'
+licence_source: Persprotect, CC BY 4.0

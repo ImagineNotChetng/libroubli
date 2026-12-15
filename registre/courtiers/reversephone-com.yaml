@@ -1,0 +1,12 @@
+id: reversephone-com
+nom: ReversePhone (Whitepages-affiliated)
+domaines:
+- reversephone.com
+pays: US
+categorie: people_search
+methode: email
+email: support@reversephone.com
+formulaire_url: https://www.reversephone.com/svc/optout/search/optouts
+source_url: https://www.reversephone.com/svc/optout/search/optouts
+verifie_le: '2026-12-15'
+licence_source: Persprotect, CC BY 4.0

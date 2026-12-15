@@ -1,0 +1,11 @@
+id: ancestry-co-uk
+nom: Ancestry.com UK Limited
+domaines:
+- ancestry.co.uk
+pays: US
+categorie: people_search
+methode: email
+email: support@ancestry.co.uk
+source_url: https://persprotect.com/data-broker-opt-out
+verifie_le: '2026-12-15'
+licence_source: Persprotect, CC BY 4.0

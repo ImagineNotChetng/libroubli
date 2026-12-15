@@ -1,0 +1,12 @@
+id: numlooker-com
+nom: NumLooker
+domaines:
+- numlooker.com
+pays: US
+categorie: people_search
+methode: email
+email: service@numlooker.com
+formulaire_url: https://numlooker.com/remove-my-info
+source_url: https://numlooker.com/remove-my-info
+verifie_le: '2026-12-15'
+licence_source: Persprotect, CC BY 4.0

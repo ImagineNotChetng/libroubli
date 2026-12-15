@@ -1,0 +1,12 @@
+id: peoplefinder-info
+nom: PeopleFinder.Info
+domaines:
+- peoplefinder.info
+pays: US
+categorie: people_search
+methode: email
+email: support@peoplefinder.info
+formulaire_url: https://peoplefinder.info/optout
+source_url: https://peoplefinder.info/optout
+verifie_le: '2026-12-15'
+licence_source: Persprotect, CC BY 4.0

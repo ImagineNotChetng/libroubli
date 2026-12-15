@@ -1,0 +1,11 @@
+id: 411locate-com
+nom: 411Locate
+domaines:
+- 411locate.com
+pays: US
+categorie: people_search
+methode: formulaire
+formulaire_url: https://www.411locate.com/
+source_url: https://persprotect.com/data-broker-opt-out/411locate
+verifie_le: '2026-12-15'
+licence_source: Persprotect, CC BY 4.0

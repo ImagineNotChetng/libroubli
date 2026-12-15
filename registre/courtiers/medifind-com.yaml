@@ -1,0 +1,11 @@
+id: medifind-com
+nom: MediFind
+domaines:
+- medifind.com
+pays: US
+categorie: people_search
+methode: email
+email: privacy@medifind.com
+source_url: https://persprotect.com/data-broker-opt-out
+verifie_le: '2026-12-15'
+licence_source: Persprotect, CC BY 4.0

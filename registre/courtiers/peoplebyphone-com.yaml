@@ -1,0 +1,11 @@
+id: peoplebyphone-com
+nom: PeopleByPhone
+domaines:
+- peoplebyphone.com
+pays: US
+categorie: people_search
+methode: formulaire
+formulaire_url: https://www.peoplebyphone.com/remove-my-number/
+source_url: https://www.peoplebyphone.com/remove-my-number/
+verifie_le: '2026-12-15'
+licence_source: Persprotect, CC BY 4.0

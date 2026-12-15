@@ -1,0 +1,12 @@
+id: salary-com
+nom: Salary.com, LLC
+domaines:
+- salary.com
+pays: US
+categorie: people_search
+methode: email
+email: privacy@salary.com
+formulaire_url: https://www.salary.com/legal/privacy-controls/
+source_url: https://www.salary.com/legal/privacy-controls/
+verifie_le: '2026-12-15'
+licence_source: Persprotect, CC BY 4.0

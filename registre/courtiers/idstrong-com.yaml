@@ -1,0 +1,12 @@
+id: idstrong-com
+nom: IDStrong
+domaines:
+- idstrong.com
+pays: US
+categorie: people_search
+methode: email
+email: privacy@idstrong.com
+formulaire_url: https://www.idstrong.com/remove-my-information/
+source_url: https://persprotect.com/data-broker-opt-out/idstrong
+verifie_le: '2026-12-15'
+licence_source: Persprotect, CC BY 4.0
