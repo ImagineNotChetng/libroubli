@@ -118,13 +118,13 @@ Amorce : Persprotect (CC BY 4.0, attribution dans `CREDITS.md`), registres offic
 
 | Module | Rôle |
 |---|---|
-| `profil` | identités, alias, adresses, liste blanche ; fichier chiffré au repos, secrets dans le trousseau du système |
+| `profil` | identités, alias, plusieurs emails et une adresse de contact, liste blanche ; fichier chiffré au repos (v0.2) |
 | `registre` | télécharge et met à jour le registre, vérifie la version du schéma |
 | `juridiction` | choisit loi, modèle, langue et délai pour un couple (utilisateur, courtier) |
 | `detection` | recherche web (SearXNG ou recherche guidée), fuites (API gratuite), consultation des `recherche_url` autorisées ; un site qui bloque donne « bloqué » |
 | `validation` | file des détections à confirmer par l'utilisateur (homonymes, sites à conserver) |
 | `lettres` | rend les modèles du registre ; une lettre par adresse de groupe |
-| `envoi` | SMTP (mot de passe d'application) ; plafond quotidien ; pause entre envois ; simulation par défaut |
+| `envoi` | ouvre un brouillon par lettre dans la messagerie de l'utilisateur (`mailto:`, repli sur le presse-papiers pour les lettres longues) ; enregistre après confirmation ; plafond quotidien ; lots de 10 |
 | `boite` | lecture IMAP des réponses ; classement selon la taxonomie d'eraser, motifs fr + en ; action demandée à l'utilisateur |
 | `verification` | revisite les pages signalées ; détecte la réapparition |
 | `escalade` | relance à échéance ; plainte pré-remplie pour l'autorité compétente ; l'utilisateur la dépose |
@@ -169,6 +169,9 @@ Réponses du porteur (2026-12-15) : 1, 2, 4, 5 et 7 validés ; 3 remplacé (aucu
 9. **Adresse de contact trouvée par la détection** (relecture de sécurité du 2026-12-15) : l'outil ne retient d'office qu'une adresse du domaine du site. Une adresse d'un autre domaine exige une confirmation explicite de l'utilisateur, après un avertissement qui nomme ce domaine.
 10. **Domaines** : calcul selon la Public Suffix List (`ancestry.co.uk`, pas `co.uk`).
 8. **Champs transmis.** Une lettre contient par défaut le nom, les emails et les pages trouvées. Adresse, téléphone et alias partent seulement si la fiche du courtier les exige (`identifiants_requis`).
+
+11. **Envoi par la messagerie personnelle** (décision du porteur) : aucun SMTP ni mot de passe dans l'outil. Lien `mailto:` par lettre, confirmation de l'utilisateur avant enregistrement.
+12. **Plusieurs adresses email** (décision du porteur) : toutes citées dans les lettres ; une adresse de contact pour envoyer et recevoir les réponses.
 
 ## 12. Laissé au constructeur
 
