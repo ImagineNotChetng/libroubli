@@ -72,6 +72,19 @@ class Stockage:
                         " relancee_le=?, ref=?, maj_le=? WHERE courtier_id=?",
                         (lettre.choix.loi_id, echeance, j, lettre.ref, j, cid))
 
+    def importer_demande(self, courtier_id: str, loi_id: str, statut: str, envoyee_le: date,
+                         echeance: date, relancee_le: date | None = None) -> None:
+        """Ajoute une demande historique (migration). Une demande existante reste intacte."""
+        if statut not in STATUTS:
+            raise ValueError(f"statut inconnu : {statut!r} (attendu : {', '.join(STATUTS)})")
+        j = envoyee_le.isoformat()
+        with self._cx:
+            self._cx.execute(
+                "INSERT OR IGNORE INTO demandes (courtier_id, loi_id, statut, envoyee_le,"
+                " echeance, relancee_le, maj_le) VALUES (?, ?, ?, ?, ?, ?, ?)",
+                (courtier_id, loi_id, statut, j, echeance.isoformat(),
+                 relancee_le.isoformat() if relancee_le else None, j))
+
     def envois_du_jour(self, jour: date) -> int:
         return self._cx.execute(
             "SELECT COUNT(*) FROM envois WHERE jour = ?", (jour.isoformat(),)

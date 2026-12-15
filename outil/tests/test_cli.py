@@ -301,3 +301,42 @@ def test_statut_sans_donnees(registre_test, tmp_path, capsys):
     assert "libroubli init" in capsys.readouterr().err
     assert lancer(registre_test, absent, "marquer", "fr-exemple", "confirmee") == 2
     assert not absent.exists()
+
+
+def _prototype(tmp_path):
+    d = tmp_path / "proto"
+    d.mkdir()
+    (d / "identite.json").write_text(json.dumps(
+        {"prenom": "Ada", "nom": "Lovelace", "email": "ada@secret.example",
+         "conserver_domaines": []}), encoding="utf-8")
+    (d / "sites.json").write_text(json.dumps(
+        [{"nom": "FR Exemple", "email": "dpo@fr.example"},
+         {"nom": "Absent", "email": "x@absent.example"}]), encoding="utf-8")
+    (d / "suivi.json").write_text(json.dumps(
+        {"FR Exemple": {"statut": "envoyé", "envoi": "2026-10-01"},
+         "Absent": {"statut": "envoyé", "envoi": "2026-10-01"}}), encoding="utf-8")
+    return d
+
+
+def test_migrer(registre_test, donnees, tmp_path, capsys):
+    proto = _prototype(tmp_path)
+    assert lancer(registre_test, donnees, "migrer", "--depuis", str(proto), "--pays", "FR") == 0
+    sortie = capsys.readouterr().out
+    assert "1 demande(s)" in sortie and "Absent" in sortie
+    assert "init --force" in sortie
+    assert "secret.example" not in sortie and "Lovelace" not in sortie
+    assert [d["courtier_id"] for d in demandes(donnees)] == ["fr-exemple"]
+
+
+def test_migrer_refuse_ecrasement(registre_test, donnees, tmp_path, capsys):
+    ecrire_profil(donnees)
+    proto = _prototype(tmp_path)
+    args = ("migrer", "--depuis", str(proto), "--pays", "FR")
+    assert lancer(registre_test, donnees, *args) == 2
+    assert "--force" in capsys.readouterr().err
+    assert lancer(registre_test, donnees, *args, "--force") == 0
+
+
+def test_migrer_dossier_incomplet(registre_test, donnees, tmp_path, capsys):
+    assert lancer(registre_test, donnees, "migrer", "--depuis", str(tmp_path), "--pays", "FR") == 2
+    assert "introuvable" in capsys.readouterr().err

@@ -132,3 +132,17 @@ def test_adresse_normalisee_avant_hachage(st):
     st.enregistrer_envoi(lettre(dest="  Privacy@Example.com "), J0)
     h = st._cx.execute("SELECT destinataire_hash FROM envois").fetchone()[0]
     assert h == hashlib.sha256(b"privacy@example.com").hexdigest()
+
+
+def test_importer_demande_historique(st):
+    st.importer_demande("a", "rgpd", "relancee", date(2026, 10, 1), date(2026, 10, 31),
+                        date(2026, 11, 5))
+    d = par_id(st)["a"]
+    assert (d["statut"], d["loi_id"], d["envoyee_le"], d["echeance"], d["relancee_le"]) == (
+        "relancee", "rgpd", "2026-10-01", "2026-10-31", "2026-11-05")
+    assert st.deja_demande("a")
+    with pytest.raises(ValueError):
+        st.importer_demande("b", "rgpd", "inconnu", date(2026, 10, 1), date(2026, 10, 31))
+    # une demande existante n'est pas écrasée
+    st.importer_demande("a", "ccpa", "envoyee", date(2026, 1, 1), date(2026, 2, 1))
+    assert par_id(st)["a"]["loi_id"] == "rgpd"
