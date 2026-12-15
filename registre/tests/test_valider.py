@@ -1,0 +1,124 @@
+import sys
+from pathlib import Path
+
+import yaml
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "outils"))
+from valider import valider  # noqa: E402
+
+FICHE = {
+    "id": "exemple",
+    "nom": "Exemple SA",
+    "domaines": ["exemple.com"],
+    "pays": "FR",
+    "categorie": "people_search",
+    "methode": "email",
+    "email": "privacy@exemple.com",
+    "source_url": "https://exemple.com/privacy",
+    "verifie_le": "2026-01-15",
+}
+
+LOI = {
+    "id": "rgpd",
+    "nom": "RGPD",
+    "articles": ["17"],
+    "delai_jours": 30,
+    "prolongation_jours": 60,
+    "autorite_par_defaut": "cnil",
+    "langues": ["fr"],
+}
+
+AUTORITE = {
+    "id": "cnil",
+    "nom": "CNIL",
+    "pays": "FR",
+    "plainte_url": "https://www.cnil.fr/plaintes",
+}
+
+
+def ecrire(chemin: Path, donnees: dict) -> None:
+    chemin.parent.mkdir(parents=True, exist_ok=True)
+    chemin.write_text(yaml.safe_dump(donnees, allow_unicode=True), encoding="utf-8")
+
+
+def registre(tmp_path: Path, fiche: dict | None = None, nom: str = "exemple.yaml") -> Path:
+    ecrire(tmp_path / "courtiers" / nom, FICHE if fiche is None else fiche)
+    ecrire(tmp_path / "lois" / "rgpd.yaml", LOI)
+    ecrire(tmp_path / "autorites" / "cnil.yaml", AUTORITE)
+    for fichier in ("demande", "relance"):
+        p = tmp_path / "modeles" / "rgpd" / "fr" / f"{fichier}.txt.j2"
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text("Bonjour", encoding="utf-8")
+    return tmp_path
+
+
+def test_fiche_valide_passe(tmp_path):
+    assert valider(registre(tmp_path)) == []
+
+
+def test_email_requis_si_methode_email(tmp_path):
+    fiche = {k: v for k, v in FICHE.items() if k != "email"}
+    erreurs = valider(registre(tmp_path, fiche))
+    assert len(erreurs) == 1
+    assert "exemple.yaml" in erreurs[0]
+
+
+def test_formulaire_url_requis_si_methode_formulaire(tmp_path):
+    fiche = {k: v for k, v in FICHE.items() if k != "email"} | {"methode": "formulaire"}
+    erreurs = valider(registre(tmp_path, fiche))
+    assert len(erreurs) == 1
+
+
+def test_id_egal_nom_fichier(tmp_path):
+    erreurs = valider(registre(tmp_path, FICHE | {"id": "autre"}))
+    assert len(erreurs) == 1
+    assert "exemple.yaml" in erreurs[0]
+
+
+def test_groupe_inconnu(tmp_path):
+    erreurs = valider(registre(tmp_path, FICHE | {"groupe": "inexistant"}))
+    assert len(erreurs) == 1
+    assert "inexistant" in erreurs[0]
+
+
+def test_modele_manquant(tmp_path):
+    racine = registre(tmp_path)
+    (racine / "modeles" / "rgpd" / "fr" / "demande.txt.j2").unlink()
+    erreurs = valider(racine)
+    assert len(erreurs) == 1
+    assert "demande.txt.j2" in erreurs[0]
+
+
+def test_autorite_inconnue(tmp_path):
+    racine = registre(tmp_path)
+    ecrire(racine / "lois" / "rgpd.yaml", LOI | {"autorite_par_defaut": "fantome"})
+    assert len(valider(racine)) == 1
+
+
+def test_loi_sans_autorite_par_defaut(tmp_path):
+    racine = registre(tmp_path)
+    ecrire(racine / "lois" / "rgpd.yaml", LOI | {"autorite_par_defaut": None})
+    assert valider(racine) == []
+
+
+def test_fichiers_partages_dans_modeles_ignores(tmp_path):
+    racine = registre(tmp_path)
+    (racine / "modeles" / "_identite_fr.txt.j2").write_text("x", encoding="utf-8")
+    (racine / "modeles" / "NOTICE").write_text("x", encoding="utf-8")
+    assert valider(racine) == []
+
+
+def test_categorie_invalide(tmp_path):
+    assert len(valider(registre(tmp_path, FICHE | {"categorie": "autre"}))) == 1
+
+
+def test_pays_us_etat_accepte(tmp_path):
+    assert valider(registre(tmp_path, FICHE | {"pays": "US-CA"})) == []
+
+
+def test_yaml_illisible_signale(tmp_path):
+    racine = registre(tmp_path)
+    (racine / "courtiers" / "casse.yaml").write_text("a: [", encoding="utf-8")
+    erreurs = valider(racine)
+    assert len(erreurs) == 1
+    assert "casse.yaml" in erreurs[0]

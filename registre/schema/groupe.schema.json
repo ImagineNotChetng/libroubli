@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://libroubli.invalid/schema/groupe.schema.json",
+  "title": "Groupe de courtiers",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "nom"],
+  "properties": {
+    "id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$"},
+    "nom": {"type": "string", "minLength": 1},
+    "email": {"type": "string"}
+  }
+}
