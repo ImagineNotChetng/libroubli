@@ -5,6 +5,8 @@ import sys
 from collections import Counter
 from pathlib import Path
 
+from valider import messagerie_gratuite
+
 import yaml
 
 LICENCE = "Persprotect, CC BY 4.0"
@@ -34,6 +36,8 @@ def importer(csv_path: Path, racine: Path) -> tuple[int, int]:
             for ligne in csv.DictReader(f)
         ]
     lignes = [l for l in lignes if l["domain"] and (l["optOutEmail"] or l["optOutUrl"])]
+    # Une adresse de messagerie gratuite n'appartient pas au courtier : ligne ignorée.
+    lignes = [l for l in lignes if not (l["optOutEmail"] and messagerie_gratuite(l["optOutEmail"]))]
 
     partages = {
         e for e, n in Counter(l["optOutEmail"].lower() for l in lignes if l["optOutEmail"]).items() if n > 1

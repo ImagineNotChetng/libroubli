@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Valide un registre Libroubli : schémas JSON puis contrôles croisés."""
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -16,6 +17,16 @@ TYPES = (
     ("groupes", "groupe"),
 )
 MODELES_REQUIS = ("demande.txt.j2", "relance.txt.j2")
+
+# Fournisseurs de messagerie gratuite : une adresse personnelle n'est pas un contact
+# de protection des données vérifiable.
+MESSAGERIE_GRATUITE = re.compile(
+    r"^(gmail\.com|googlemail\.com|yahoo\..+|hotmail\..+|outlook\..+|live\..+|aol\.com"
+    r"|gmx\..+|proton\.me|protonmail\.com|icloud\.com|yandex\..+|mail\.ru)$")
+
+
+def messagerie_gratuite(email: str) -> bool:
+    return bool(MESSAGERIE_GRATUITE.match(email.rsplit("@", 1)[-1].strip().lower()))
 
 
 class _Chargeur(yaml.SafeLoader):
@@ -65,6 +76,12 @@ def valider(racine: Path) -> list[str]:
                     f"{chemin.relative_to(racine)}: id « {donnees['id']} » différent du nom de fichier"
                 )
             fiches[dossier][chemin.stem] = (chemin, donnees)
+
+    for dossier in ("courtiers", "groupes"):
+        for chemin, fiche in fiches[dossier].values():
+            if fiche.get("email") and messagerie_gratuite(fiche["email"]):
+                erreurs.append(f"{chemin.relative_to(racine)}: email d'un service de "
+                               "messagerie gratuite, contact non vérifiable")
 
     for chemin, courtier in fiches["courtiers"].values():
         groupe = courtier.get("groupe")

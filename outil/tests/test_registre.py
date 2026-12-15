@@ -64,5 +64,5 @@ def test_racine_absente(tmp_path):
 
 def test_registre_reel():
     reg = charger_registre(REGISTRE_REEL)
-    assert len(reg.courtiers) >= 500
+    assert len(reg.courtiers) >= 490
     assert {"rgpd", "ccpa", "volontaire"} <= set(reg.lois)

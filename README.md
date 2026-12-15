@@ -1,6 +1,6 @@
 # Libroubli
 
-Libroubli prépare vos demandes d'effacement RGPD et CCPA aux courtiers en données. Le registre ouvert recense plus de 500 courtiers, leur contact et la loi applicable. L'outil rédige une lettre par courtier, dans la bonne langue, avec le bon article de loi.
+Libroubli prépare vos demandes d'effacement RGPD et CCPA aux courtiers en données. Le registre ouvert recense près de 500 courtiers, leur contact et la loi applicable. L'outil rédige une lettre par courtier, dans la bonne langue, avec le bon article de loi.
 
 Vous envoyez chaque lettre depuis votre propre messagerie. Libroubli n'envoie rien tout seul et ne possède aucun serveur SMTP.
 

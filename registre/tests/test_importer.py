@@ -79,3 +79,16 @@ def test_import_source_par_defaut_sans_guide_ni_url(csv_et_racine):
     csv, racine = csv_et_racine
     importer(csv, racine)
     assert _fiche(racine, "b-example")["source_url"].startswith("https://persprotect.com/")
+
+
+def test_import_ignore_messagerie_gratuite(tmp_path):
+    csv = tmp_path / "c.csv"
+    csv.write_text(
+        EN_TETE
+        + "Perso,perso.example,,perso@gmail.com,,,,\n"
+        + "AvecUrl,avecurl.example,https://avecurl.example/o,x@aol.com,,,,\n"
+        + "Bon,bon.example,,dpo@bon.example,,,,\n", encoding="utf-8")
+    racine = tmp_path / "registre"
+    racine.mkdir()
+    assert importer(csv, racine) == (1, 0)
+    assert [p.stem for p in (racine / "courtiers").glob("*.yaml")] == ["bon-example"]

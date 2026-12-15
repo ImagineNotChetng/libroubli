@@ -122,3 +122,26 @@ def test_yaml_illisible_signale(tmp_path):
     erreurs = valider(racine)
     assert len(erreurs) == 1
     assert "casse.yaml" in erreurs[0]
+
+
+import pytest  # noqa: E402
+
+
+@pytest.mark.parametrize("email", [
+    "x@gmail.com", "x@googlemail.com", "x@yahoo.fr", "x@yahoo.co.uk", "x@hotmail.com",
+    "x@outlook.fr", "x@live.com", "x@aol.com", "x@gmx.de", "x@proton.me",
+    "x@protonmail.com", "x@icloud.com", "x@yandex.ru", "x@mail.ru", "x@GMAIL.com"])
+def test_email_messagerie_gratuite_refuse(tmp_path, email):
+    erreurs = valider(registre(tmp_path, {**FICHE, "email": email}))
+    assert any("messagerie gratuite" in e for e in erreurs)
+
+
+def test_email_domaine_voisin_accepte(tmp_path):
+    for email in ("privacy@gmail.example.com", "privacy@notgmail.com", "dpo@yahoo-corp.example"):
+        assert valider(registre(tmp_path, {**FICHE, "email": email})) == []
+
+
+def test_email_de_groupe_messagerie_gratuite_refuse(tmp_path):
+    racine = registre(tmp_path)
+    ecrire(racine / "groupes" / "g.yaml", {"id": "g", "nom": "G", "email": "g@gmail.com"})
+    assert any("groupes/g.yaml" in e and "messagerie gratuite" in e for e in valider(racine))
