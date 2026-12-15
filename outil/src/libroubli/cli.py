@@ -15,8 +15,8 @@ from libroubli.domaines import est_conserve
 from libroubli.envoi import (MessagerieIndisponible, MessagerieSysteme,
                              Ouverture, PressePapiersIndisponible, traiter_lot)
 from libroubli.lettres import Lettre, regrouper, rediger
-from libroubli.profil import Profil, ProfilInvalide, charger_profil, sauver_profil
 from libroubli.migration import migrer
+from libroubli.profil import Profil, ProfilInvalide, charger_profil, sauver_profil
 from libroubli.registre import charger_registre
 from libroubli.stockage import STATUTS, Stockage
 
@@ -60,6 +60,7 @@ def _parser() -> argparse.ArgumentParser:
     mg.add_argument("--depuis", type=Path, required=True, metavar="DIR",
                     help="dossier contenant identite.json, sites.json et suivi.json")
     mg.add_argument("--pays", required=True, metavar="XX", help="pays de résidence (ex. FR)")
+    mg.add_argument("--etat", metavar="XX", help="État américain à 2 lettres (requis pour --pays US)")
     mg.add_argument("--force", action="store_true", help="écrase un profil existant")
     return p
 
@@ -269,23 +270,36 @@ def _cmd_migrer(args, donnees: Path) -> int:
     chemin = donnees / "profil.json"
     if chemin.exists() and not args.force:
         raise ConfigInvalide(f"Un profil existe déjà ({chemin}). Utilisez --force pour l'écraser.")
+    pays = args.pays.strip().upper()
+    etat = args.etat.strip().upper() if args.etat else None
+    if pays == "US" and not etat:
+        raise ConfigInvalide("--etat est requis avec --pays US (code d'État à 2 lettres).")
     registre = _registre(args)
     source = args.depuis
+    non_reprises: list[str] = []
     try:
         inconnus = migrer(source / "identite.json", source / "suivi.json",
-                          source / "sites.json", registre, donnees, args.pays.strip().upper())
+                          source / "sites.json", registre, donnees, pays, etat, non_reprises)
     except FileNotFoundError as e:
         raise ConfigInvalide(f"Fichier du prototype introuvable : {Path(e.filename).name}") from None
-    except (ProfilInvalide, KeyError, TypeError, ValueError, AttributeError) as e:
-        raise ConfigInvalide(f"Migration impossible : {type(e).__name__} {e}") from None
+    except ProfilInvalide as e:
+        raise ConfigInvalide(f"Migration impossible : {e}") from None
+    except (KeyError, TypeError, ValueError, AttributeError) as e:
+        raise ConfigInvalide("Migration impossible : identite.json, sites.json ou suivi.json "
+                             f"est incomplet ou mal formé ({type(e).__name__}).") from None
     with Stockage(donnees / "libroubli.sqlite") as st:
         nb = len(st.demandes())
+    categories = sorted({c.categorie for c in registre.courtiers.values()})
     print(f"Profil écrit : {chemin}")
     print(f"{nb} demande(s) reprise(s) dans l'historique.")
     if inconnus:
         print(f"{len(inconnus)} site(s) absent(s) du registre, non repris : {', '.join(inconnus)}")
-    print("Aucune catégorie de courtiers n'est consentie : lancez « libroubli init --force » "
-          "ou ajoutez des catégories à consentement_categories dans profil.json.")
+    if non_reprises:
+        print(f"{len(non_reprises)} entrée(s) non reprise(s) (date ou statut manquant) : "
+              f"{', '.join(non_reprises)}")
+    print("Aucune catégorie de courtiers n'est consentie. Ajoutez les catégories de votre choix "
+          f"à consentement_categories dans {chemin}.\n"
+          f"Catégories disponibles : {', '.join(categories)}")
     return 0
 
 

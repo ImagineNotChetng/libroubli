@@ -323,7 +323,8 @@ def test_migrer(registre_test, donnees, tmp_path, capsys):
     assert lancer(registre_test, donnees, "migrer", "--depuis", str(proto), "--pays", "FR") == 0
     sortie = capsys.readouterr().out
     assert "1 demande(s)" in sortie and "Absent" in sortie
-    assert "init --force" in sortie
+    assert "init --force" not in sortie
+    assert str(donnees / "profil.json") in sortie and "people_search" in sortie
     assert "secret.example" not in sortie and "Lovelace" not in sortie
     assert [d["courtier_id"] for d in demandes(donnees)] == ["fr-exemple"]
 
@@ -340,3 +341,19 @@ def test_migrer_refuse_ecrasement(registre_test, donnees, tmp_path, capsys):
 def test_migrer_dossier_incomplet(registre_test, donnees, tmp_path, capsys):
     assert lancer(registre_test, donnees, "migrer", "--depuis", str(tmp_path), "--pays", "FR") == 2
     assert "introuvable" in capsys.readouterr().err
+
+
+def test_migrer_us_demande_etat(registre_test, donnees, tmp_path, capsys):
+    proto = _prototype(tmp_path)
+    args = ("migrer", "--depuis", str(proto), "--pays", "US")
+    assert lancer(registre_test, donnees, *args) == 2
+    assert "--etat" in capsys.readouterr().err
+    assert lancer(registre_test, donnees, *args, "--etat", "ca") == 0
+
+
+def test_migrer_json_mal_forme_sans_fuite(registre_test, donnees, tmp_path, capsys):
+    proto = _prototype(tmp_path)
+    (proto / "suivi.json").write_text('{"FR Exemple": {"statut": "envoyé", "envoi": "SECRET"}}',
+                                      encoding="utf-8")
+    assert lancer(registre_test, donnees, "migrer", "--depuis", str(proto), "--pays", "FR") == 2
+    assert "SECRET" not in capsys.readouterr().err

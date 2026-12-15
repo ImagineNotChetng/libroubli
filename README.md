@@ -25,7 +25,7 @@ Vous pouvez aussi utiliser `pipx install ./outil`. La commande `libroubli` lit l
 6. `libroubli statut` liste toutes les demandes avec leur échéance.
 7. `libroubli marquer ID confirmee` change le statut d'une demande (`envoyee`, `relancee`, `confirmee`, `refusee`, `action_requise`).
 
-Vous venez du prototype ? `libroubli migrer --depuis prototype/ --pays FR` reprend votre identité et votre suivi. La migration ne consent à aucune catégorie : relancez `libroubli init --force` ou éditez `profil.json`.
+Vous venez du prototype ? `libroubli migrer --depuis DIR --pays FR` reprend votre identité et votre suivi. `DIR` est le dossier qui contient vos `identite.json`, `suivi.json` et `sites.json` (le prototype les écrivait à la racine du dépôt). Pour un profil américain, ajoutez `--etat XX`. La migration ne consent à aucune catégorie : ajoutez les catégories de votre choix à `consentement_categories` dans `profil.json` (par défaut `~/.local/share/libroubli/profil.json`). La commande liste les catégories disponibles. `libroubli init --force` remplace tout le profil.
 
 ## Comment l'envoi fonctionne
 

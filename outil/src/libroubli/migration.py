@@ -27,8 +27,9 @@ def _liste(valeur) -> list[str]:
     return [valeur] if isinstance(valeur, str) and valeur.strip() else []
 
 
-def _profil(identite: dict, pays: str) -> Profil:
+def _profil(identite: dict, pays: str, etat: str | None) -> Profil:
     return Profil(
+        etat_residence=etat,
         prenom=identite.get("prenom", ""), nom=identite.get("nom", ""),
         emails=_liste(identite.get("email")), pays_residence=pays,
         alias=list(identite.get("autres_noms") or []),
@@ -55,30 +56,36 @@ def _courtier_du_site(site: dict, courtiers) -> Courtier | None:
     hote = _hote(brut)
     exacts = [c for c in courtiers if any(_hote(d) == hote for d in c.domaines)]
     if exacts:
-        return exacts[0]
+        return exacts[0] if len(exacts) == 1 else None
     base = domaine_de(brut)
     proches = [c for c in courtiers if any(domaine_de(d) == base for d in c.domaines)]
     return proches[0] if len(proches) == 1 else None
 
 
 def migrer(identite: Path, suivi: Path, sites: Path, registre: Registre,
-           donnees: Path, pays: str) -> list[str]:
+           donnees: Path, pays: str, etat: str | None = None,
+           non_reprises: list[str] | None = None) -> list[str]:
     """Écrit profil.json et l'historique dans `donnees`.
-    Renvoie les noms des sites suivis absents du registre."""
-    profil = _profil(_lire(identite), pays)
+    Renvoie les noms des sites suivis absents du registre (ou ambigus). Les entrées
+    sans statut connu ni date sont ajoutées à `non_reprises` si on la fournit."""
+    profil = _profil(_lire(identite), pays, etat)
     courtiers = list(registre.courtiers.values())
     sites_par_nom = {s["nom"]: s for s in _lire(sites)}
     inconnus = []
     historique = []
     for nom, entree in _lire(suivi).items():
         statut = _STATUTS.get(entree.get("statut"))
-        if statut is None or not entree.get("envoi"):
+        # `fait` écrit « effacé » avec la date `confirme` et sans `envoi`.
+        depart = entree.get("envoi") or (entree.get("confirme") if statut == "confirmee" else None)
+        if statut is None or not depart:
+            if non_reprises is not None:
+                non_reprises.append(nom)
             continue
         courtier = _courtier_du_site(sites_par_nom.get(nom, {}), courtiers)
         if courtier is None:
             inconnus.append(nom)
             continue
-        envoi = date.fromisoformat(entree["envoi"])
+        envoi = date.fromisoformat(depart)
         relance = date.fromisoformat(entree["relance"]) if entree.get("relance") else None
         choix = choisir(profil, courtier, registre)
         historique.append((courtier.id, choix.loi_id, statut, envoi,

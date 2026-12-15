@@ -75,3 +75,37 @@ def test_site_sans_suivi_ignore(proto, tmp_path, registre_test):
     with Stockage(donnees / "libroubli.sqlite") as st:
         assert st.demandes() == []
     assert inconnus == []
+
+
+def test_effacement_sans_envoi_repris_par_date_confirme(proto, tmp_path, registre_test):
+    suivi = json.loads((proto / "suivi.json").read_text(encoding="utf-8"))
+    suivi["FR Exemple"] = {"statut": "effacé", "confirme": "2026-11-01"}
+    (proto / "suivi.json").write_text(json.dumps(suivi), encoding="utf-8")
+    donnees, _ = lancer(proto, tmp_path, registre_test)
+    with Stockage(donnees / "libroubli.sqlite") as st:
+        d = {x["courtier_id"]: x for x in st.demandes()}
+    assert d["fr-exemple"]["statut"] == "confirmee"
+    assert d["fr-exemple"]["envoyee_le"] == "2026-11-01"
+    assert d["fr-exemple"]["echeance"] == "2026-12-01"
+
+
+def test_entrees_sans_date_ou_statut_signalees(proto, tmp_path, registre_test):
+    (proto / "suivi.json").write_text(json.dumps({
+        "FR Exemple": {"statut": "effacé"},
+        "US Exemple": {"statut": "bizarre", "envoi": "2026-10-01"}}), encoding="utf-8")
+    donnees = tmp_path / "donnees"
+    ignorees = []
+    migrer(proto / "identite.json", proto / "suivi.json", proto / "sites.json",
+           charger_registre(registre_test), donnees, "FR", non_reprises=ignorees)
+    assert ignorees == ["FR Exemple", "US Exemple"]
+    with Stockage(donnees / "libroubli.sqlite") as st:
+        assert st.demandes() == []
+
+
+def test_hote_ambigu_traite_comme_inconnu(proto, tmp_path, registre_test):
+    fiche = registre_test / "courtiers" / "us-exemple.yaml"
+    jumeau = registre_test / "courtiers" / "us-jumeau.yaml"
+    jumeau.write_text(fiche.read_text(encoding="utf-8").replace("id: us-exemple", "id: us-jumeau"),
+                      encoding="utf-8")
+    _, inconnus = lancer(proto, tmp_path, registre_test)
+    assert "US Exemple" in inconnus
