@@ -1,0 +1,208 @@
+import shutil
+from datetime import date
+from urllib.parse import parse_qs, unquote, urlsplit
+
+import pytest
+
+from libroubli import envoi
+from libroubli.envoi import (LONGUEUR_MAX_MAILTO, Bilan, MessagerieIndisponible,
+                             MessagerieSysteme, PressePapiersIndisponible,
+                             lien_mailto, preparer, traiter_lot)
+from libroubli.juridiction import Choix
+from libroubli.lettres import Lettre
+from libroubli.stockage import Stockage
+
+J0 = date(2026, 12, 15)
+
+
+def lettre(i=0, corps="Bonjour,\nEfface-moi.", ids=None, objet="Objet"):
+    choix = Choix(loi_id="rgpd", langue="fr", delai_jours=30,
+                  autorite_id=None, retrait_volontaire=False)
+    return Lettre(destinataire=f"dpo{i}@ex.example", objet=objet, corps=corps,
+                  courtier_ids=tuple(ids or (f"c{i}",)), choix=choix, ref=f"R{i}")
+
+
+class FausseMessagerie:
+    def __init__(self):
+        self.evenements = []
+
+    def ouvrir(self, lien):
+        self.evenements.append(("ouvrir", lien))
+
+    def copier(self, texte):
+        self.evenements.append(("copier", texte))
+
+    def liens(self):
+        return [v for k, v in self.evenements if k == "ouvrir"]
+
+
+@pytest.fixture
+def st(tmp_path):
+    with Stockage(tmp_path / "h.db") as s:
+        yield s
+
+
+def tout(batch):
+    return set(range(len(batch)))
+
+
+def test_lien_mailto_encode():
+    corps = "Moi : Élodie O'Brien\nLigne 2 & suite = ok"
+    lien = lien_mailto(lettre(corps=corps, objet="Demande é"))
+    assert lien.startswith("mailto:dpo0@ex.example?subject=Demande%20%C3%A9&body=")
+    assert "%C3%89lodie" in lien and "%0D%0A" in lien
+    q = parse_qs(urlsplit(lien).query, keep_blank_values=True)
+    assert q["body"][0].replace("\r\n", "\n") == corps
+    assert q["subject"][0] == "Demande é"
+
+
+def test_lien_sans_corps():
+    assert "body=" not in lien_mailto(lettre(), avec_corps=False)
+
+
+def test_lettre_courte_pas_copiee():
+    o = preparer(lettre())
+    assert o.corps_copie is False and len(o.lien) <= LONGUEUR_MAX_MAILTO
+
+
+def test_lettre_longue_copiee(st):
+    long = lettre(corps="x" * 3000)
+    m = FausseMessagerie()
+    traiter_lot([long], st, m, lambda b: tout(b), J0)
+    o = preparer(long)
+    assert o.corps_copie is True and "body=" not in o.lien
+    assert m.evenements == [("copier", "x" * 3000), ("ouvrir", o.lien)]
+
+
+def test_seules_confirmees_enregistrees(st):
+    lettres = [lettre(i) for i in range(3)]
+    m = FausseMessagerie()
+    bilan = traiter_lot(lettres, st, m, lambda b: {0, 2}, J0)
+    assert bilan == Bilan(2, 1, 0)
+    assert {d["courtier_id"] for d in st.demandes()} == {"c0", "c2"}
+    m2 = FausseMessagerie()
+    traiter_lot(lettres, st, m2, lambda b: tout(b), J0)
+    assert len(m2.liens()) == 1 and "dpo1%40" not in m2.liens()[0]
+    assert m2.liens()[0].startswith("mailto:dpo1@ex.example")
+
+
+def test_plafond_et_lots(st):
+    appels = []
+
+    def confirmer(batch):
+        appels.append(len(batch))
+        return tout(batch)
+
+    bilan = traiter_lot([lettre(i) for i in range(25)], st, FausseMessagerie(),
+                        confirmer, J0, max_par_jour=20, taille_lot=10)
+    assert appels == [10, 10]
+    assert bilan == Bilan(20, 0, 5)
+    assert st.envois_du_jour(J0) == 20
+
+
+def test_plafond_tient_compte_des_envois_existants(st):
+    traiter_lot([lettre(i) for i in range(5)], st, FausseMessagerie(), tout, J0)
+    bilan = traiter_lot([lettre(i) for i in range(5, 10)], st, FausseMessagerie(),
+                        tout, J0, max_par_jour=7)
+    assert bilan == Bilan(2, 0, 3)
+
+
+def test_interruption(st):
+    def boom(batch):
+        raise KeyboardInterrupt
+
+    with pytest.raises(KeyboardInterrupt):
+        traiter_lot([lettre(i) for i in range(3)], st, FausseMessagerie(), boom, J0)
+    assert st.demandes() == []
+
+
+def test_lot_deja_confirme_reste_enregistre_si_interruption(st):
+    n = []
+
+    def confirmer(batch):
+        n.append(1)
+        if len(n) == 2:
+            raise KeyboardInterrupt
+        return tout(batch)
+
+    with pytest.raises(KeyboardInterrupt):
+        traiter_lot([lettre(i) for i in range(4)], st, FausseMessagerie(),
+                    confirmer, J0, taille_lot=2)
+    assert {d["courtier_id"] for d in st.demandes()} == {"c0", "c1"}
+
+
+def test_indices_hors_bornes_ignores(st):
+    bilan = traiter_lot([lettre(0), lettre(1)], st, FausseMessagerie(),
+                        lambda b: {0, 5, -1}, J0)
+    assert bilan == Bilan(1, 1, 0)
+
+
+def test_lettres_longues_une_par_une(st):
+    m = FausseMessagerie()
+    tailles = []
+
+    def confirmer(batch):
+        tailles.append(len(batch))
+        return tout(batch)
+
+    lettres = [lettre(0), lettre(1, corps="y" * 3000), lettre(2, corps="z" * 3000), lettre(3)]
+    bilan = traiter_lot(lettres, st, m, confirmer, J0)
+    assert tailles == [1, 1, 1, 1]
+    copies = [v for k, v in m.evenements if k == "copier"]
+    assert copies == ["y" * 3000, "z" * 3000]
+    assert bilan == Bilan(4, 0, 0)
+
+
+def test_premiere_demande_saute_courtiers_deja_demandes(st):
+    traiter_lot([lettre(0, ids=("a", "b"))], st, FausseMessagerie(), tout, J0)
+    m = FausseMessagerie()
+    bilan = traiter_lot([lettre(1, ids=("a", "b")), lettre(2, ids=("b", "c"))],
+                        st, m, tout, date(2026, 12, 16))
+    assert len(m.liens()) == 1 and m.liens()[0].startswith("mailto:dpo2@")
+    assert bilan == Bilan(1, 0, 0)
+
+
+def test_relance_ne_saute_pas(st):
+    traiter_lot([lettre(0, ids=("a",))], st, FausseMessagerie(), tout, J0)
+    m = FausseMessagerie()
+    bilan = traiter_lot([lettre(0, ids=("a",))], st, m, tout, date(2026, 12, 20),
+                        relance=True)
+    assert len(m.liens()) == 1 and bilan == Bilan(1, 0, 0)
+    assert st.demandes()[0]["statut"] == "relancee"
+    assert st.envois_du_jour(date(2026, 12, 20)) == 1
+
+
+def test_presse_papiers_absent(monkeypatch):
+    monkeypatch.setenv("PATH", "")
+    monkeypatch.setattr(shutil, "which", lambda *_: None, raising=False)
+    with pytest.raises(PressePapiersIndisponible) as e:
+        MessagerieSysteme().copier("texte secret a@b.example")
+    assert "secret" not in str(e.value) and "b.example" not in str(e.value)
+
+
+def test_copier_essaie_la_commande_suivante(monkeypatch):
+    appels = []
+
+    def faux_run(cmd, **kw):
+        appels.append((cmd[0], kw["input"]))
+        if cmd[0] != "wl-copy":
+            raise FileNotFoundError(cmd[0])
+
+    monkeypatch.setattr(envoi.subprocess, "run", faux_run)
+    MessagerieSysteme().copier("é")
+    assert [a[0] for a in appels] == ["pbcopy", "clip", "wl-copy"]
+    assert appels[-1][1] == "é".encode("utf-8")
+
+
+def test_ouvrir_echec(monkeypatch):
+    monkeypatch.setattr(envoi.webbrowser, "open", lambda lien: False)
+    with pytest.raises(MessagerieIndisponible) as e:
+        MessagerieSysteme().ouvrir("mailto:a@b.example?subject=x")
+    assert "b.example" not in str(e.value)
+
+
+def test_ouvrir_ok(monkeypatch):
+    vus = []
+    monkeypatch.setattr(envoi.webbrowser, "open", lambda lien: vus.append(lien) or True)
+    MessagerieSysteme().ouvrir("mailto:a@b.example")
+    assert vus == ["mailto:a@b.example"]
