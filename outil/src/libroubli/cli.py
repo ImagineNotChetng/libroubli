@@ -138,9 +138,9 @@ def _lancer_lot(args, profil, stockage, lettres, relance=False) -> int:
         return 0
     if not args.confirmer:
         print(f"{len(lettres)} lettre(s) prévue(s) :")
-    for l in lettres:
-        noms = ", ".join(c for c in l.courtier_ids)
-        print(f"- {l.destinataire} | {l.objet} | {noms}")
+    for lettre in lettres:
+        noms = ", ".join(lettre.courtier_ids)
+        print(f"- {lettre.destinataire} | {lettre.objet} | {noms}")
     if not args.confirmer:
         print("Simulation : ajoutez --confirmer pour ouvrir les brouillons.")
         return 0
@@ -209,16 +209,33 @@ def _cmd_relancer(args, donnees: Path) -> int:
     registre, profil = _registre(args), _profil(donnees)
     with Stockage(donnees / "libroubli.sqlite") as st:
         envoyees = {d["courtier_id"]: d["envoyee_le"] for d in st.demandes()}
-        ids = [i for i in st.a_relancer(date.today()) if i in registre.courtiers]
+        courtiers = []
+        for i in st.a_relancer(date.today()):
+            c = registre.courtiers.get(i)
+            if c is None or c.methode != "email":
+                print(f"Ignoré : {i} (absent du registre ou sans contact par email)")
+            elif est_conserve(c, profil.conserver_domaines):
+                print(f"Conservé : {c.nom}")
+            else:
+                courtiers.append(c)
         lettres = [
             rediger(profil, g, registre, type_="relance",
                     date_envoi=date.fromisoformat(envoyees[g[0].id]))
-            for g in regrouper(registre.courtiers[i] for i in ids)]
+            for g in regrouper(courtiers)]
         return _lancer_lot(args, profil, st, lettres, relance=True)
 
 
+def _base(donnees: Path) -> Path:
+    """Chemin de la base, qui doit exister : évite de la créer en lecture seule."""
+    chemin = donnees / "libroubli.sqlite"
+    if not chemin.exists():
+        raise ConfigInvalide("Aucune donnée trouvée. Lancez « libroubli init » puis "
+                             "« libroubli envoyer ».")
+    return chemin
+
+
 def _cmd_marquer(args, donnees: Path) -> int:
-    with Stockage(donnees / "libroubli.sqlite") as st:
+    with Stockage(_base(donnees)) as st:
         try:
             st.changer_statut(args.courtier_id, args.statut)
         except KeyError:
@@ -228,7 +245,7 @@ def _cmd_marquer(args, donnees: Path) -> int:
 
 
 def _cmd_statut(args, donnees: Path) -> int:
-    with Stockage(donnees / "libroubli.sqlite") as st:
+    with Stockage(_base(donnees)) as st:
         lignes = st.demandes()
     if not lignes:
         print("Aucune demande enregistrée.")

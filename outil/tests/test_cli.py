@@ -261,6 +261,43 @@ def test_init_us_demande_etat(registre_test, donnees, monkeypatch):
 
 def test_donnees_par_variable(registre_test, tmp_path, monkeypatch, capsys):
     ecrire_profil(tmp_path)
+    Stockage(tmp_path / "libroubli.sqlite").fermer()
     monkeypatch.setenv("LIBROUBLI_DONNEES", str(tmp_path))
     monkeypatch.setenv("LIBROUBLI_REGISTRE", str(registre_test))
     assert cli.main(["statut"]) == 0
+
+
+def _demande_en_retard(donnees, courtier="fr-exemple"):
+    with Stockage(donnees / "libroubli.sqlite") as st:
+        st._cx.execute(
+            "INSERT INTO demandes (courtier_id, loi_id, statut, envoyee_le, echeance,"
+            " ref, maj_le) VALUES (?,'rgpd','envoyee','2026-10-01','2026-10-31','abc',"
+            "'2026-10-01')", (courtier,))
+        st._cx.commit()
+
+
+def test_relancer_respecte_liste_blanche(registre_test, donnees, capsys, monkeypatch):
+    ecrire_profil(donnees, conserver_domaines=["fr.example"])
+    _demande_en_retard(donnees)
+    monkeypatch.setattr(builtins, "input", lambda invite="": "t")
+    assert lancer(registre_test, donnees, "relancer", "--confirmer") == 0
+    assert "Conservé : FR Exemple" in capsys.readouterr().out
+    assert all(not m.ouverts for m in FausseMessagerie.instances)
+    assert demandes(donnees)[0]["statut"] == "envoyee"
+
+
+def test_relancer_courtier_disparu(registre_test, donnees, capsys, monkeypatch):
+    ecrire_profil(donnees)
+    _demande_en_retard(donnees, "disparu")
+    monkeypatch.setattr(builtins, "input", lambda invite="": "t")
+    assert lancer(registre_test, donnees, "relancer", "--confirmer") == 0
+    assert "Ignoré : disparu" in capsys.readouterr().out
+    assert all(not m.ouverts for m in FausseMessagerie.instances)
+
+
+def test_statut_sans_donnees(registre_test, tmp_path, capsys):
+    absent = tmp_path / "pas-la"
+    assert lancer(registre_test, absent, "statut") == 2
+    assert "libroubli init" in capsys.readouterr().err
+    assert lancer(registre_test, absent, "marquer", "fr-exemple", "confirmee") == 2
+    assert not absent.exists()
