@@ -1,0 +1,9 @@
+.remember/
+__pycache__/
+.superpowers/
+identite.json
+suivi.json
+detections.json
+rapport.md
+*.sqlite
+.venv/
