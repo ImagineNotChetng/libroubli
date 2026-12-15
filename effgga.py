@@ -30,6 +30,7 @@ import argparse
 import json
 import os
 import smtplib
+import ssl
 import subprocess
 import sys
 import time
@@ -187,8 +188,12 @@ def connexion_smtp():
         sys.exit("Définissez SMTP_USER et SMTP_PASSWORD (mot de passe d'application).")
     hote = os.environ.get("SMTP_HOST", "smtp.gmail.com")
     port = int(os.environ.get("SMTP_PORT", "587"))
-    serveur = smtplib.SMTP(hote, port, timeout=30)
-    serveur.starttls()
+    contexte = ssl.create_default_context()  # vérifie le certificat du serveur
+    if port == 465:
+        serveur = smtplib.SMTP_SSL(hote, port, timeout=30, context=contexte)
+    else:
+        serveur = smtplib.SMTP(hote, port, timeout=30)
+        serveur.starttls(context=contexte)
     serveur.login(user, mdp)
     return serveur
 

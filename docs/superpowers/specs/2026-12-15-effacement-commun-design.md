@@ -166,6 +166,8 @@ Réponses du porteur (2026-12-15) : 1, 2, 4, 5 et 7 validés ; 3 remplacé (aucu
 5. **Un seul profil.** Le porteur demande « simple et efficace » : un profil, pas de foyer. Gérer les membres d'un foyer arrivera plus tard, avec les règles de consentement.
 6. **Migration du prototype.** Elle couvre le code, l'historique d'envoi (`suivi.json`, dont les délais courent déjà) et les fiches choisies à la main. Chaque fiche reprend sa source chez le site lui-même (ex. Acxiom France : page acxiom.com), jamais chez BADBOOL.
 7. **Modèles repris des projets GitHub.** Les lettres partent des modèles MIT de Scrubbr (`gdpr.txt`, `ccpa.txt`, `generic.txt`, `_identity.txt`) et de digital-footprint (`followup.j2`, `regulatory_complaint.j2`), notices MIT conservées dans `registre/modeles/NOTICE`. On reprend : référence `[ref]` dans l'objet pour rapprocher les réponses (v0.2), « ne m'obligez pas à créer un compte », « je demande pour moi-même, pas comme mandataire », bloc d'identité qui n'affiche que les champs remplis. Versions françaises écrites à partir du prototype.
+9. **Adresse de contact trouvée par la détection** (relecture de sécurité du 2026-12-15) : l'outil ne retient d'office qu'une adresse du domaine du site. Une adresse d'un autre domaine exige une confirmation explicite de l'utilisateur, après un avertissement qui nomme ce domaine.
+10. **Domaines** : calcul selon la Public Suffix List (`ancestry.co.uk`, pas `co.uk`).
 8. **Champs transmis.** Une lettre contient par défaut le nom, les emails et les pages trouvées. Adresse, téléphone et alias partent seulement si la fiche du courtier les exige (`identifiants_requis`).
 
 ## 12. Laissé au constructeur

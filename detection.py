@@ -18,6 +18,8 @@ AGENT = "effgga/1.0 (demandes RGPD personnelles)"
 PAGES_CONTACT = ["/privacy", "/privacy-policy", "/politique-de-confidentialite",
                  "/confidentialite", "/mentions-legales", "/legal", "/contact", "/"]
 MOTS_PRIORITAIRES = ("dpo", "privacy", "rgpd", "gdpr", "dataprotection", "data", "legal", "optout")
+SECONDS_NIVEAUX = {"co", "com", "org", "net", "gov", "gouv", "ac", "edu", "ne", "or"}
+SUFFIXES_DEUX_LABELS = {"us.com", "uk.com", "eu.com", "uk.net", "us.org"}
 RE_EMAIL = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)*\.[a-z]{2,}", re.I)
 # Sites où apparaître est normal ou qui ne relèvent pas d'une demande d'effacement.
 IGNORES_PAR_DEFAUT = {"wikipedia.org", "wikidata.org", "youtube.com", "google.com",
@@ -45,7 +47,13 @@ def domaine(url_ou_email):
     hote = url_ou_email.split("@")[-1] if "@" in url_ou_email and "://" not in url_ou_email \
         else urllib.parse.urlparse(url_ou_email).hostname or ""
     parties = hote.lower().removeprefix("www.").split(".")
-    return ".".join(parties[-2:]) if len(parties) >= 2 else hote
+    if len(parties) < 2:
+        return hote
+    # Suffixes publics à deux niveaux (ancestry.co.uk, exemple.us.com) : on garde trois labels.
+    deux_niveaux = (parties[-2] in SECONDS_NIVEAUX and len(parties[-1]) == 2) \
+        or ".".join(parties[-2:]) in SUFFIXES_DEUX_LABELS
+    n = 3 if deux_niveaux and len(parties) >= 3 else 2
+    return ".".join(parties[-n:])
 
 
 def page_me_cite(texte, identite):
@@ -108,8 +116,10 @@ def trouver_contact(dom):
                 trouves.append(e)
         if any(any(m in e for m in MOTS_PRIORITAIRES) for e in trouves):
             break
-    trouves.sort(key=lambda e: (not any(m in e for m in MOTS_PRIORITAIRES),
-                                domaine(e) != dom))
+    # Seules les adresses du domaine du site sont retenues : une adresse tierce
+    # trouvée sur la page enverrait vos données à quelqu'un d'autre.
+    trouves = [e for e in trouves if domaine(e) == dom]
+    trouves.sort(key=lambda e: not any(m in e for m in MOTS_PRIORITAIRES))
     return trouves[0] if trouves else None
 
 
