@@ -107,3 +107,28 @@ def test_persistance(tmp_path):
         s.enregistrer_envoi(lettre(), J0)
     with Stockage(chemin) as s:
         assert s.deja_demande("a")
+
+
+@pytest.mark.parametrize("statut", ["relancee", "confirmee", "refusee", "action_requise"])
+def test_autre_statut_laisse_intact(st, statut):
+    st.enregistrer_envoi(lettre(ids=("a",)), J0)
+    if statut == "relancee":
+        st.enregistrer_envoi(lettre(ids=("a",), ref="REF-2"), date(2027, 1, 20))
+    else:
+        st.changer_statut("a", statut)
+    avant = par_id(st)["a"]
+    st.enregistrer_envoi(lettre(ids=("a", "n"), ref="REF-3", delai=7), date(2027, 3, 1))
+    assert par_id(st)["a"] == avant
+    assert par_id(st)["n"]["statut"] == "envoyee"
+
+
+def test_ids_dupliques_dans_une_lettre(st):
+    st.enregistrer_envoi(lettre(ids=("a", "a")), J0)
+    assert par_id(st)["a"]["statut"] == "envoyee"
+    assert len(st.demandes()) == 1
+
+
+def test_adresse_normalisee_avant_hachage(st):
+    st.enregistrer_envoi(lettre(dest="  Privacy@Example.com "), J0)
+    h = st._cx.execute("SELECT destinataire_hash FROM envois").fetchone()[0]
+    assert h == hashlib.sha256(b"privacy@example.com").hexdigest()

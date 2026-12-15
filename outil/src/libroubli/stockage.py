@@ -54,23 +54,23 @@ class Stockage:
     def enregistrer_envoi(self, lettre: Lettre, jour: date) -> None:
         j = jour.isoformat()
         echeance = (jour + timedelta(days=lettre.choix.delai_jours)).isoformat()
-        h = hashlib.sha256(lettre.destinataire.lower().encode()).hexdigest()
+        h = hashlib.sha256(lettre.destinataire.strip().lower().encode()).hexdigest()
         with self._cx:
             self._cx.execute(
                 "INSERT INTO envois (jour, destinataire_hash) VALUES (?, ?)", (j, h))
-            for cid in lettre.courtier_ids:
+            for cid in dict.fromkeys(lettre.courtier_ids):
                 existe = self._cx.execute(
-                    "SELECT 1 FROM demandes WHERE courtier_id = ?", (cid,)).fetchone()
-                if existe:
-                    self._cx.execute(
-                        "UPDATE demandes SET statut='relancee', loi_id=?, echeance=?,"
-                        " relancee_le=?, ref=?, maj_le=? WHERE courtier_id=?",
-                        (lettre.choix.loi_id, echeance, j, lettre.ref, j, cid))
-                else:
+                    "SELECT statut FROM demandes WHERE courtier_id = ?", (cid,)).fetchone()
+                if existe is None:
                     self._cx.execute(
                         "INSERT INTO demandes (courtier_id, loi_id, statut, envoyee_le,"
                         " echeance, ref, maj_le) VALUES (?, ?, 'envoyee', ?, ?, ?, ?)",
                         (cid, lettre.choix.loi_id, j, echeance, lettre.ref, j))
+                elif existe["statut"] == "envoyee":
+                    self._cx.execute(
+                        "UPDATE demandes SET statut='relancee', loi_id=?, echeance=?,"
+                        " relancee_le=?, ref=?, maj_le=? WHERE courtier_id=?",
+                        (lettre.choix.loi_id, echeance, j, lettre.ref, j, cid))
 
     def envois_du_jour(self, jour: date) -> int:
         return self._cx.execute(
