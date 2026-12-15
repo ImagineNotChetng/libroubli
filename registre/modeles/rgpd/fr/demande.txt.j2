@@ -2,7 +2,9 @@ Madame, Monsieur,
 
 En application de l'article 17 du Règlement (UE) 2016/679 (RGPD), je vous demande d'effacer toutes les données personnelles me concernant que vous détenez, en particulier celles publiées ou traitées via {{ noms_courtiers }}. Je fais cette demande pour moi-même, en tant que personne concernée.
 
-Sur le fondement de l'article 21 du RGPD, je m'oppose en outre à tout traitement de ces données, y compris à des fins de prospection commerciale, de profilage ou de revente.
+{% if choix.retrait_volontaire %}Dans la mesure où vous proposez des biens ou services à des personnes situées dans l'Union européenne ou suivez leur comportement, le RGPD s'applique à votre traitement de mes données (article 3.2).
+
+{% endif %}Sur le fondement de l'article 21 du RGPD, je m'oppose en outre à tout traitement de ces données, y compris à des fins de prospection commerciale, de profilage ou de revente.
 
 Éléments permettant de m'identifier dans vos fichiers :
 {% include "_identite_fr.txt.j2" %}
@@ -11,7 +13,9 @@ Je vous demande également, conformément à l'article 19 du RGPD, de notifier c
 
 Vous disposez d'un mois à compter de la réception de cette demande pour y répondre (article 12.3 du RGPD). Sans réponse satisfaisante dans ce délai, je saisirai l'autorité de protection des données compétente ({{ choix.autorite_id | upper }}).
 
-Les informations ci-dessus vous sont transmises dans le seul but de traiter cette demande et ne doivent servir à aucune autre fin.
+{% if choix.retrait_volontaire %}En tout état de cause, je vous demande de retirer toute fiche me concernant et de cesser de vendre ou de partager mes données.
+
+{% endif %}Les informations ci-dessus vous sont transmises dans le seul but de traiter cette demande et ne doivent servir à aucune autre fin.
 
 Je vous prie d'agréer, Madame, Monsieur, mes salutations distinguées.
 

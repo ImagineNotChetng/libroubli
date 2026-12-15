@@ -1,9 +1,11 @@
 To the Data Protection Officer at {{ noms_courtiers }},
 
-On {{ date_envoi }}, I sent you a request for the erasure of my personal data{% if not choix.retrait_volontaire %} under Article 17 GDPR{% endif %}. {% if choix.retrait_volontaire %}More than {{ choix.delai_jours }} days have passed and I have not received a confirmation.{% else %}The one-month deadline set by Article 12(3) has expired without a satisfactory response.{% endif %}
+On {{ date_envoi }}, I sent you a request for the erasure of my personal data under Article 17 GDPR. The one-month deadline set by Article 12(3) has expired without a satisfactory response.
 
-Please erase my data without further delay and confirm it to me in writing.{% if not choix.retrait_volontaire %} Without a response within 8 days, I will file a complaint with the competent data protection authority ({{ choix.autorite_id | upper }}).{% endif %}
-
+Please erase my data without further delay and confirm it to me in writing. Without a response within 8 days, I will file a complaint with the competent data protection authority ({{ choix.autorite_id | upper }}).
+{% if choix.retrait_volontaire %}
+In any case, I ask you to remove all listings and records about me and to stop selling or sharing my data.
+{% endif %}
 Reference: {{ ref }}
 
 Identification details, as a reminder:

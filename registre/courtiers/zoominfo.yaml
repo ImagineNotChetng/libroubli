@@ -5,7 +5,7 @@ pays: US
 categorie: b2b_contacts
 methode: formulaire
 formulaire_url: https://privacyrequest.zoominfo.com/remove/verify
-source_url: http://www.zoominfo.com/trust-center/your-privacy/
+source_url: https://www.zoominfo.com/trust-center/your-privacy/
 verifie_le: "2026-12-15"
 vise_ue: true
 notes: "Aucun email général de demande de retrait publié (seul stateremoval@zoominfo.com existe, réservé aux personnes protégées) ; passage par le formulaire de retrait."

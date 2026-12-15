@@ -68,10 +68,37 @@ def test_volontaire_n_invoque_pas_de_droit_hors_etat():
     assert "I invoke" not in texte
 
 
-def test_rgpd_volontaire_ne_revendique_pas_l_article_3_2():
+COURTOISIE = {
+    "en": "In any case, I ask you to remove all listings and records about me and to stop selling or sharing my data.",
+    "fr": "En tout état de cause, je vous demande de retirer toute fiche me concernant et de cesser de vendre ou de partager mes données.",
+}
+
+
+def _rendre(loi_id, langue, type_, volontaire, pays="FR", etat=None):
     env = Environment(loader=FileSystemLoader(MODELES), undefined=StrictUndefined)
-    texte = env.get_template("rgpd/en/demande.txt.j2").render(
-        **_contexte("rgpd", "en", [], True, None)
-    )
-    assert "Article 3.2" not in texte
-    assert "courtesy" in texte
+    ctx = _contexte(loi_id, langue, [], volontaire, etat)
+    ctx["profil"].pays_residence = pays
+    return env.get_template(f"{loi_id}/{langue}/{type_}.txt.j2").render(**ctx)
+
+
+@pytest.mark.parametrize("langue", ["en", "fr"])
+def test_rgpd_volontaire_invoque_le_rgpd_et_demande_un_retrait(langue):
+    texte = _rendre("rgpd", langue, "demande", True)
+    for article in ("17", "21", "19", "12", "3.2"):
+        assert article in texte
+    assert COURTOISIE[langue] in texte
+    assert COURTOISIE[langue] in _rendre("rgpd", langue, "relance", True)
+
+
+@pytest.mark.parametrize("langue", ["en", "fr"])
+def test_rgpd_sans_volontaire_pas_d_article_3_2_ni_courtoisie(langue):
+    texte = _rendre("rgpd", langue, "demande", False)
+    assert "3.2" not in texte
+    assert COURTOISIE[langue] not in texte
+    assert COURTOISIE[langue] not in _rendre("rgpd", langue, "relance", False)
+
+
+def test_volontaire_resident_us_sans_etat_ne_pretend_rien_sur_la_residence():
+    texte = _rendre("volontaire", "en", "demande", True, pays="US")
+    assert "outside the United States" not in texte
+    assert "I invoke" not in texte
