@@ -33,6 +33,7 @@ def _contexte(loi_id, langue, requis, volontaire, etat):
         "choix": NS(loi_id=loi_id, langue=langue, delai_jours=loi["delai_jours"],
                     autorite_id=loi["autorite_par_defaut"], retrait_volontaire=volontaire),
         "ref": "a1b2c3d4",
+        "plainte": True,
         "identifiants_requis": requis,
     }
 

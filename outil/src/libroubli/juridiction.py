@@ -40,4 +40,7 @@ def choisir(profil: Profil, courtier: Courtier, registre: Registre) -> Choix:
     loi_id, volontaire = _regle(profil, pays_courtier)
     loi = registre.lois[loi_id]
     langue = "fr" if pays_courtier in _PAYS_FRANCOPHONES and "fr" in loi.langues else "en"
-    return Choix(loi_id, langue, loi.delai_jours, loi.autorite_par_defaut, volontaire)
+    autorite = loi.autorite_par_defaut
+    if loi_id == "rgpd" and profil.pays_residence != "FR":
+        autorite = None  # v0.1 : seule la CNIL est nommée ; les autres résidents, formule générique
+    return Choix(loi_id, langue, loi.delai_jours, autorite, volontaire)

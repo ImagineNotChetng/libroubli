@@ -11,7 +11,7 @@ En application de l'article 17 du Règlement (UE) 2016/679 (RGPD), je vous deman
 
 Je vous demande également, conformément à l'article 19 du RGPD, de notifier cet effacement à tout destinataire à qui ces données ont été communiquées, et de me confirmer l'effacement par écrit. Ne m'obligez pas à créer un compte pour exercer ce droit.
 
-Vous disposez d'un mois à compter de la réception de cette demande pour y répondre (article 12.3 du RGPD). Sans réponse satisfaisante dans ce délai, je saisirai l'autorité de protection des données compétente ({{ choix.autorite_id | upper }}).
+Vous disposez d'un mois à compter de la réception de cette demande pour y répondre (article 12.3 du RGPD). Sans réponse satisfaisante dans ce délai, je saisirai {% if choix.autorite_id %}l'autorité de protection des données compétente ({{ choix.autorite_id | upper }}){% else %}l'autorité de protection des données de mon pays de résidence{% endif %}.
 
 {% if choix.retrait_volontaire %}En tout état de cause, je vous demande de retirer toute fiche me concernant et de cesser de vendre ou de partager mes données.
 

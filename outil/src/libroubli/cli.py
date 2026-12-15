@@ -215,7 +215,7 @@ def _cmd_envoyer(args, donnees: Path) -> int:
 def _cmd_relancer(args, donnees: Path) -> int:
     registre, profil = _registre(args), _profil(donnees)
     with Stockage(donnees / "libroubli.sqlite") as st:
-        envoyees = {d["courtier_id"]: d["envoyee_le"] for d in st.demandes()}
+        stockees = {d["courtier_id"]: d for d in st.demandes()}
         courtiers = []
         for i in st.a_relancer(date.today()):
             c = registre.courtiers.get(i)
@@ -227,7 +227,8 @@ def _cmd_relancer(args, donnees: Path) -> int:
                 courtiers.append(c)
         lettres = [
             rediger(profil, g, registre, type_="relance",
-                    date_envoi=date.fromisoformat(envoyees[g[0].id]))
+                    date_envoi=date.fromisoformat(stockees[g[0].id]["envoyee_le"]),
+                    ref=stockees[g[0].id]["ref"])
             for g in regrouper(courtiers)]
         return _lancer_lot(args, profil, st, lettres, relance=True)
 

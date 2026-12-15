@@ -70,7 +70,7 @@ def test_relance_change_statut(st):
     assert a["envoyee_le"] == "2026-12-15"
     assert a["relancee_le"] == "2027-01-20"
     assert a["echeance"] == "2027-02-04"
-    assert a["ref"] == "REF-2"
+    assert a["ref"] == "REF-1"
     assert st.a_relancer(date(2027, 3, 1)) == []
 
 
@@ -146,3 +146,17 @@ def test_importer_demande_historique(st):
     # une demande existante n'est pas écrasée
     st.importer_demande("a", "ccpa", "envoyee", date(2026, 1, 1), date(2026, 2, 1))
     assert par_id(st)["a"]["loi_id"] == "rgpd"
+
+
+def test_relance_garde_la_reference_d_origine(st):
+    st.enregistrer_envoi(lettre(ids=("a",), ref="ORIGINE"), J0)
+    st.enregistrer_envoi(lettre(ids=("a",), ref="NOUVELLE"), date(2027, 2, 1))
+    d = par_id(st)["a"]
+    assert d["statut"] == "relancee" and d["ref"] == "ORIGINE"
+
+
+def test_relance_renseigne_une_reference_absente(st):
+    st.importer_demande("a", "rgpd", "envoyee", J0, date(2027, 1, 14))
+    assert par_id(st)["a"]["ref"] is None
+    st.enregistrer_envoi(lettre(ids=("a",), ref="NOUVELLE"), date(2027, 2, 1))
+    assert par_id(st)["a"]["ref"] == "NOUVELLE"

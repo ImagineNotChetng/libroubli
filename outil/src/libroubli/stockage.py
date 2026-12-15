@@ -69,7 +69,7 @@ class Stockage:
                 elif existe["statut"] == "envoyee":
                     self._cx.execute(
                         "UPDATE demandes SET statut='relancee', loi_id=?, echeance=?,"
-                        " relancee_le=?, ref=?, maj_le=? WHERE courtier_id=?",
+                        " relancee_le=?, ref=COALESCE(ref, ?), maj_le=? WHERE courtier_id=?",
                         (lettre.choix.loi_id, echeance, j, lettre.ref, j, cid))
 
     def importer_demande(self, courtier_id: str, loi_id: str, statut: str, envoyee_le: date,

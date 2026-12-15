@@ -2,7 +2,7 @@ Madame, Monsieur,
 
 Le {{ date_envoi }}, je vous ai adressé une demande d'effacement de mes données personnelles au titre de l'article 17 du RGPD. Le délai d'un mois prévu par l'article 12.3 est expiré et je n'ai reçu aucune réponse satisfaisante.
 
-Je vous demande de procéder à l'effacement sans délai et de me le confirmer. À défaut de réponse sous 8 jours, je déposerai une plainte auprès de l'autorité de protection des données compétente ({{ choix.autorite_id | upper }}).
+Je vous demande de procéder à l'effacement sans délai et de me le confirmer. {% if plainte %}À défaut de réponse sous 8 jours, je déposerai une plainte auprès de {% if choix.autorite_id %}l'autorité de protection des données compétente ({{ choix.autorite_id | upper }}){% else %}l'autorité de protection des données de mon pays de résidence{% endif %}.{% else %}Je vous renouvelle ma demande et vous remercie d'y répondre sans autre délai.{% endif %}
 
 {% if choix.retrait_volontaire %}En tout état de cause, je vous demande de retirer toute fiche me concernant et de cesser de vendre ou de partager mes données.
 

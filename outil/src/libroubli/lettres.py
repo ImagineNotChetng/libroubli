@@ -54,14 +54,16 @@ def regrouper(courtiers: Iterable[Courtier]) -> list[list[Courtier]]:
 
 def rediger(profil: Profil, groupe: list[Courtier], registre: Registre,
             type_: Literal["demande", "relance"] = "demande",
-            date_envoi: date | None = None) -> Lettre:
+            date_envoi: date | None = None, ref: str | None = None) -> Lettre:
     if not groupe:
         raise ValueError("groupe de courtiers vide")
     sans_email = [c.id for c in groupe if not c.email]
     if sans_email:
         raise ValueError(f"courtier sans email : {', '.join(sans_email)}")
     choix = choisir(profil, groupe[0], registre)
-    ref = secrets.token_hex(4)
+    ref = ref or secrets.token_hex(4)
+    # Plainte annoncée seulement si le RGPD s'applique en propre au courtier.
+    plainte = not choix.retrait_volontaire or groupe[0].vise_ue == "true"
     if not date_envoi:
         date_txt = ""
     elif choix.langue == "fr":
@@ -74,7 +76,7 @@ def rediger(profil: Profil, groupe: list[Courtier], registre: Registre,
     corps = env.get_template(f"{choix.loi_id}/{choix.langue}/{type_}.txt.j2").render(
         profil=profil, courtiers=groupe,
         noms_courtiers=", ".join(c.nom for c in groupe), urls=[],
-        date_envoi=date_txt, loi=registre.lois[choix.loi_id], choix=choix, ref=ref,
+        date_envoi=date_txt, loi=registre.lois[choix.loi_id], choix=choix, ref=ref, plainte=plainte,
         identifiants_requis=identifiants)
     # Le bloc d'identité se termine par un saut de ligne : on évite la double ligne vide.
     corps = re.sub(r"\n{3,}", "\n\n", corps)

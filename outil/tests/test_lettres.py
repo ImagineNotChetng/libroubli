@@ -148,3 +148,72 @@ def test_groupe_vide_ou_sans_email(registre):
         rediger(_profil(), [], registre)
     with pytest.raises(ValueError, match="fr-exemple"):
         rediger(_profil(), [replace(registre.courtiers["fr-exemple"], email=None)], registre)
+
+
+def test_autorite_cnil_pour_residents_francais(registre):
+    lettre = rediger(_profil(), _groupe(registre, "fr-exemple"), registre)
+    assert "CNIL" in lettre.corps
+
+
+def test_autorite_generique_hors_france_fr(registre):
+    for type_ in ("demande", "relance"):
+        lettre = rediger(_profil(pays_residence="DE"), _groupe(registre, "fr-exemple"),
+                         registre, type_=type_, date_envoi=date(2026, 10, 1))
+        assert "CNIL" not in lettre.corps
+        assert "l'autorité de protection des données de mon pays de résidence" in lettre.corps
+
+
+def test_relance_en_generique_hors_france(registre):
+    c = replace(registre.courtiers["us-exemple"], vise_ue="true")
+    lettre = rediger(_profil(pays_residence="DE"), [c], registre, type_="relance",
+                     date_envoi=date(2026, 10, 1))
+    assert "the data protection authority of my country of residence" in lettre.corps
+    assert "CNIL" not in lettre.corps and "CNIL" not in lettre.objet
+
+
+def test_relance_plainte_si_rgpd_proprement_dit(registre):
+    fr = rediger(_profil(), _groupe(registre, "fr-exemple"), registre, type_="relance",
+                 date_envoi=date(2026, 10, 1))
+    assert "plainte" in fr.corps and "CNIL" in fr.corps
+    c = replace(registre.courtiers["us-exemple"], vise_ue="true")
+    en = rediger(_profil(), [c], registre, type_="relance", date_envoi=date(2026, 10, 1))
+    assert "complaint" in en.corps
+
+
+def test_relance_sans_menace_pour_retrait_volontaire(registre):
+    for vise in ("inconnu", "false"):
+        c = replace(registre.courtiers["us-exemple"], vise_ue=vise)
+        en = rediger(_profil(), [c], registre, type_="relance", date_envoi=date(2026, 10, 1))
+        assert en.choix.retrait_volontaire
+        assert "complaint" not in en.corps and "CNIL" not in en.corps
+        assert "without further delay" in en.corps
+
+
+def test_volontaire_gb_ne_renonce_pas_aux_droits(registre):
+    lettre = rediger(_profil(pays_residence="GB"), _groupe(registre, "us-exemple"), registre)
+    assert lettre.choix.loi_id == "volontaire"
+    assert "do not rely on any statutory right" not in lettre.corps
+    assert "data-protection law that applies to you" in lettre.corps
+    assert "courtesy" in lettre.corps
+
+
+def test_relance_cite_la_reference_d_origine(registre):
+    for courtier in ("fr-exemple", "us-exemple"):
+        lettre = rediger(_profil(), _groupe(registre, courtier), registre, type_="relance",
+                         date_envoi=date(2026, 10, 1), ref="deadbeef")
+        assert lettre.ref == "deadbeef"
+        assert lettre.objet.endswith("[ref deadbeef]")
+        assert "deadbeef" in lettre.corps
+
+
+def test_ref_absente_tire_un_jeton(registre):
+    a = rediger(_profil(), _groupe(registre, "fr-exemple"), registre)
+    b = rediger(_profil(), _groupe(registre, "fr-exemple"), registre)
+    assert re.fullmatch(r"[0-9a-f]{8}", a.ref) and a.ref != b.ref
+
+
+def test_ccpa_relance_cite_la_reference(registre):
+    c = replace(registre.courtiers["us-exemple"], pays="US")
+    lettre = rediger(_profil(pays_residence="US", etat_residence="CA"), [c], registre,
+                     type_="relance", date_envoi=date(2026, 10, 1), ref="cafe0001")
+    assert lettre.corps.count("cafe0001") == 2

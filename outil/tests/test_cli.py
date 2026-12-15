@@ -358,3 +358,41 @@ def test_migrer_json_mal_forme_sans_fuite(registre_test, donnees, tmp_path, caps
                                       encoding="utf-8")
     assert lancer(registre_test, donnees, "migrer", "--depuis", str(proto), "--pays", "FR") == 2
     assert "SECRET" not in capsys.readouterr().err
+
+
+def _objets(donnees_msg):
+    from urllib.parse import parse_qs, unquote, urlsplit
+    return [parse_qs(urlsplit(l).query)["subject"][0] for l in donnees_msg.ouverts]
+
+
+def test_relancer_cite_la_reference_d_origine(registre_test, donnees, monkeypatch):
+    ecrire_profil(donnees)
+    _demande_en_retard(donnees)
+    monkeypatch.setattr(builtins, "input", lambda invite="": "t")
+    assert lancer(registre_test, donnees, "relancer", "--confirmer") == 0
+    assert _objets(FausseMessagerie.instances[-1])[0].endswith("[ref abc]")
+    assert demandes(donnees)[0]["ref"] == "abc"
+
+
+def test_relancer_groupe_utilise_la_reference_du_premier(registre_test, donnees, monkeypatch):
+    ecrire_profil(donnees)
+    with Stockage(donnees / "libroubli.sqlite") as st:
+        for cid, ref in (("us-reseau-a", "premier"), ("us-reseau-b", "second")):
+            st._cx.execute(
+                "INSERT INTO demandes (courtier_id, loi_id, statut, envoyee_le, echeance,"
+                " ref, maj_le) VALUES (?,'rgpd','envoyee','2026-10-01','2026-10-31',?,"
+                "'2026-10-01')", (cid, ref))
+        st._cx.commit()
+    monkeypatch.setattr(builtins, "input", lambda invite="": "t")
+    assert lancer(registre_test, donnees, "relancer", "--confirmer") == 0
+    objets = _objets(FausseMessagerie.instances[-1])
+    assert len(objets) == 1 and objets[0].endswith("[ref premier]")
+    assert {d["ref"] for d in demandes(donnees)} == {"premier", "second"}
+
+
+def test_categorie_non_consentie_aucune_lettre(registre_test, donnees, capsys, monkeypatch):
+    ecrire_profil(donnees, consentement_categories=["autre_categorie"])
+    monkeypatch.setattr(builtins, "input", lambda invite="": "t")
+    assert lancer(registre_test, donnees, "envoyer", "--confirmer") == 0
+    assert all(not m.ouverts for m in FausseMessagerie.instances)
+    assert not (donnees / "libroubli.sqlite").exists() or demandes(donnees) == []
