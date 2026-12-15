@@ -4,7 +4,9 @@ Rien n'est envoyé par l'outil : chaque lettre devient un lien mailto: ouvert
 dans le client mail, l'utilisateur clique sur Envoyer puis indique ce qui est parti."""
 from __future__ import annotations
 
+import os
 import subprocess
+import sys
 import webbrowser
 from dataclasses import dataclass
 from datetime import date
@@ -14,7 +16,21 @@ from urllib.parse import quote
 from libroubli.lettres import Lettre
 from libroubli.stockage import Stockage
 
-LONGUEUR_MAX_MAILTO = 1800
+LONGUEUR_WINDOWS = 1800  # ShellExecute et Outlook tronquent vers 2048 caractères
+LONGUEUR_AUTRES = 8000
+
+
+def longueur_max_mailto() -> int:
+    """Longueur maximale d'un lien mailto: avant de passer par le presse-papiers.
+
+    `LIBROUBLI_MAILTO_MAX` (entier positif) l'emporte ; sinon 1800 sous Windows, 8000 ailleurs."""
+    try:
+        valeur = int(os.environ.get("LIBROUBLI_MAILTO_MAX", ""))
+    except ValueError:
+        valeur = 0
+    if valeur > 0:
+        return valeur
+    return LONGUEUR_WINDOWS if sys.platform == "win32" else LONGUEUR_AUTRES
 
 _COMMANDES_PRESSE_PAPIERS = (
     ["pbcopy"],
@@ -60,8 +76,9 @@ class MessagerieSysteme:
                 "Aucun client de messagerie n'a pu être ouvert.")
 
     def copier(self, texte: str) -> None:
-        donnees = texte.encode("utf-8")
         for commande in _COMMANDES_PRESSE_PAPIERS:
+            # clip.exe lit son entrée en UTF-16LE ; les autres outils en UTF-8.
+            donnees = texte.encode("utf-16-le" if commande[0] == "clip" else "utf-8")
             try:
                 subprocess.run(commande, input=donnees, check=True)
                 return
@@ -72,9 +89,11 @@ class MessagerieSysteme:
             "(pbcopy, clip, wl-copy, xclip).")
 
 
-def preparer(lettre: Lettre) -> Ouverture:
+def preparer(lettre: Lettre, longueur_max: int | None = None) -> Ouverture:
+    if longueur_max is None:
+        longueur_max = longueur_max_mailto()
     complet = lien_mailto(lettre)
-    if len(complet) <= LONGUEUR_MAX_MAILTO:
+    if len(complet) <= longueur_max:
         return Ouverture(lettre, complet, False)
     return Ouverture(lettre, lien_mailto(lettre, avec_corps=False), True)
 
@@ -89,11 +108,13 @@ class Bilan:
 def traiter_lot(lettres: list[Lettre], stockage: Stockage, messagerie: Messagerie,
                 confirmer: Callable[[list[Ouverture]], set[int]], aujourdhui: date,
                 max_par_jour: int = 50, taille_lot: int = 10,
-                relance: bool = False) -> Bilan:
+                relance: bool = False, longueur_max: int | None = None) -> Bilan:
     """Ouvre les brouillons par lots, puis n'enregistre que les lettres confirmées.
 
     Hors relance, les lettres dont tous les courtiers ont déjà une demande sont
     ignorées. Les lettres trop longues pour un lien sont ouvertes une à une."""
+    if longueur_max is None:
+        longueur_max = longueur_max_mailto()
     if not relance:
         lettres = [l for l in lettres
                    if not all(stockage.deja_demande(c) for c in l.courtier_ids)]
@@ -110,7 +131,7 @@ def traiter_lot(lettres: list[Lettre], stockage: Stockage, messagerie: Messageri
 
     lot: list[Ouverture] = []
     for lettre in a_ouvrir:
-        o = preparer(lettre)
+        o = preparer(lettre, longueur_max)
         if o.corps_copie:
             if lot:
                 valider(lot)

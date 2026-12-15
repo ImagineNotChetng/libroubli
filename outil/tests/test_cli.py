@@ -32,6 +32,7 @@ def messagerie(monkeypatch):
     monkeypatch.setattr(cli, "MessagerieSysteme", FausseMessagerie)
     monkeypatch.delenv("LIBROUBLI_DONNEES", raising=False)
     monkeypatch.delenv("LIBROUBLI_REGISTRE", raising=False)
+    monkeypatch.setenv("LIBROUBLI_MAILTO_MAX", "1800")
 
 
 @pytest.fixture

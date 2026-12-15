@@ -32,7 +32,7 @@ Vous venez du prototype ? `libroubli migrer --depuis DIR --pays FR` reprend votr
 - Chaque lettre s'ouvre comme brouillon `mailto:` dans votre messagerie par défaut. Vous la relisez et vous l'envoyez vous-même.
 - L'outil enregistre une demande seulement après votre confirmation.
 - Il envoie au plus 50 lettres par jour. Changez ce plafond avec `--max N`.
-- Quand une lettre dépasse la taille d'un lien `mailto:`, l'outil copie le corps dans le presse-papiers et vous le collez dans le brouillon. Il faut `pbcopy`, `wl-copy` ou `xclip`.
+- Quand une lettre dépasse la taille d'un lien `mailto:`, l'outil copie le corps dans le presse-papiers et vous le collez dans le brouillon. Il faut `pbcopy` (macOS), `clip` (Windows), `wl-copy` ou `xclip` (Linux). La limite est de 1800 caractères sous Windows, où les clients mail tronquent les liens vers 2000, et de 8000 ailleurs. Réglez-la avec la variable `LIBROUBLI_MAILTO_MAX`. Vérifiez que le premier brouillon contient la lettre en entier.
 - Les courtiers qui partagent une adresse reçoivent une seule lettre.
 - Une liste blanche protège vos domaines à conserver (LinkedIn, GitHub, vos sites). Ajoutez les vôtres dans `conserver_domaines`.
 - Le moteur de juridiction choisit la loi, la langue et le délai selon votre pays et celui du courtier.

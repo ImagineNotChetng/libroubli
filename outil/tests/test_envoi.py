@@ -5,7 +5,7 @@ from urllib.parse import parse_qs, unquote, urlsplit
 import pytest
 
 from libroubli import envoi
-from libroubli.envoi import (LONGUEUR_MAX_MAILTO, Bilan, MessagerieIndisponible,
+from libroubli.envoi import (Bilan, MessagerieIndisponible,
                              MessagerieSysteme, PressePapiersIndisponible,
                              lien_mailto, preparer, traiter_lot)
 from libroubli.juridiction import Choix
@@ -36,6 +36,11 @@ class FausseMessagerie:
         return [v for k, v in self.evenements if k == "ouvrir"]
 
 
+@pytest.fixture(autouse=True)
+def _limite_fixe(monkeypatch):
+    monkeypatch.setenv("LIBROUBLI_MAILTO_MAX", "1800")
+
+
 @pytest.fixture
 def st(tmp_path):
     with Stockage(tmp_path / "h.db") as s:
@@ -62,7 +67,7 @@ def test_lien_sans_corps():
 
 def test_lettre_courte_pas_copiee():
     o = preparer(lettre())
-    assert o.corps_copie is False and len(o.lien) <= LONGUEUR_MAX_MAILTO
+    assert o.corps_copie is False and len(o.lien) <= 1800
 
 
 def test_lettre_longue_copiee(st):
@@ -192,6 +197,58 @@ def test_copier_essaie_la_commande_suivante(monkeypatch):
     MessagerieSysteme().copier("é")
     assert [a[0] for a in appels] == ["pbcopy", "clip", "wl-copy"]
     assert appels[-1][1] == "é".encode("utf-8")
+
+
+def test_clip_recoit_de_l_utf16le(monkeypatch):
+    appels = {}
+
+    def faux_run(cmd, **kw):
+        appels[cmd[0]] = kw["input"]
+        if cmd[0] != "clip":
+            raise FileNotFoundError(cmd[0])
+
+    monkeypatch.setattr(envoi.subprocess, "run", faux_run)
+    MessagerieSysteme().copier("Éloïse")
+    assert appels["pbcopy"] == "Éloïse".encode("utf-8")
+    assert appels["clip"] == "Éloïse".encode("utf-16-le")
+    assert not appels["clip"].startswith(b"\xff\xfe")
+
+
+def test_longueur_max_par_plateforme(monkeypatch):
+    monkeypatch.delenv("LIBROUBLI_MAILTO_MAX", raising=False)
+    monkeypatch.setattr(envoi.sys, "platform", "win32")
+    assert envoi.longueur_max_mailto() == 1800
+    monkeypatch.setattr(envoi.sys, "platform", "darwin")
+    assert envoi.longueur_max_mailto() == 8000
+    monkeypatch.setattr(envoi.sys, "platform", "linux")
+    assert envoi.longueur_max_mailto() == 8000
+
+
+@pytest.mark.parametrize("valeur,attendu", [("2500", 2500), ("0", 8000), ("-5", 8000),
+                                            ("abc", 8000), ("", 8000)])
+def test_longueur_max_variable(monkeypatch, valeur, attendu):
+    monkeypatch.setattr(envoi.sys, "platform", "linux")
+    monkeypatch.setenv("LIBROUBLI_MAILTO_MAX", valeur)
+    assert envoi.longueur_max_mailto() == attendu
+
+
+def test_traiter_lot_utilise_la_limite_de_la_plateforme(st, monkeypatch):
+    monkeypatch.delenv("LIBROUBLI_MAILTO_MAX", raising=False)
+    moyenne = lettre(corps="x" * 3000)
+    monkeypatch.setattr(envoi.sys, "platform", "linux")
+    m = FausseMessagerie()
+    traiter_lot([moyenne], st, m, tout, J0)
+    assert not any(k == "copier" for k, _ in m.evenements)
+    monkeypatch.setattr(envoi.sys, "platform", "win32")
+    m = FausseMessagerie()
+    traiter_lot([lettre(1, corps="x" * 3000)], st, m, tout, J0)
+    assert any(k == "copier" for k, _ in m.evenements)
+
+
+def test_traiter_lot_parametre_longueur(st):
+    m = FausseMessagerie()
+    traiter_lot([lettre(corps="x" * 300)], st, m, tout, J0, longueur_max=100)
+    assert any(k == "copier" for k, _ in m.evenements)
 
 
 def test_ouvrir_echec(monkeypatch):
