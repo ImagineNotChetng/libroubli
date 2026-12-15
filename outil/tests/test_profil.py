@@ -75,3 +75,52 @@ def test_champ_inconnu_ou_json_invalide(tmp_path):
     chemin.write_text("{pas du json")
     with pytest.raises(ProfilInvalide):
         charger_profil(chemin)
+
+
+@pytest.mark.parametrize("entree", [
+    "https://pappers.fr", "pappers.fr/", "pappers.fr:443", "pappers.fr.",
+    "WWW.Pappers.fr", "  https://user@www.Pappers.fr:8443/a/b?q=1#x  "])
+def test_conserver_domaines_normalise(entree):
+    assert _profil(conserver_domaines=[entree]).conserver_domaines == ["pappers.fr"]
+
+
+@pytest.mark.parametrize("entree", [
+    "https://pappers.fr", "pappers.fr/", "pappers.fr:443", "pappers.fr.", "WWW.Pappers.fr"])
+def test_liste_blanche_protege_toutes_les_formes(entree):
+    from libroubli.domaines import est_conserve
+    from libroubli.registre import Courtier
+    c = Courtier(id="c", nom="C", domaines=("pappers.fr",), pays="FR",
+                 categorie="people_search", methode="email", email=None,
+                 formulaire_url=None, groupe=None, notes=None)
+    assert est_conserve(c, _profil(conserver_domaines=[entree]).conserver_domaines)
+    assert est_conserve(c, [entree])
+
+
+@pytest.mark.parametrize("champ", ["emails", "conserver_domaines", "consentement_categories",
+                                   "alias", "telephones", "adresses"])
+def test_chaine_a_la_place_d_une_liste(champ, tmp_path):
+    donnees = {"prenom": "A", "nom": "B", "emails": ["a@x.fr"], "pays_residence": "FR"}
+    donnees[champ] = "pappers.fr"
+    chemin = tmp_path / "p.json"
+    chemin.write_text(json.dumps(donnees))
+    with pytest.raises(ProfilInvalide, match=champ) as e:
+        charger_profil(chemin)
+    assert "pappers.fr" not in str(e.value)
+
+
+def test_liste_de_non_chaines():
+    with pytest.raises(ProfilInvalide, match="alias"):
+        _profil(alias=[1])
+
+
+def test_sauver_force_0600_sur_fichier_existant(tmp_path):
+    chemin = tmp_path / "profil.json"
+    chemin.write_text("{}")
+    chemin.chmod(0o644)
+    sauver_profil(_profil(), chemin)
+    assert stat.S_IMODE(chemin.stat().st_mode) == 0o600
+
+
+def test_etat_residence_majuscules():
+    assert _profil(pays_residence="us", etat_residence="ca").etat_residence == "CA"
+    assert _profil(pays_residence="fr").pays_residence == "FR"

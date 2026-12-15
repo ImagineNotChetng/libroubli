@@ -5,6 +5,7 @@ from collections.abc import Iterable
 
 import tldextract
 
+from libroubli.profil import normaliser_hote
 from libroubli.registre import Courtier
 
 # Instantané de la PSL fourni avec le paquet : aucun accès réseau, aucun cache disque.
@@ -32,10 +33,7 @@ def domaine_de(url_ou_email: str) -> str:
 
 
 def _hote(domaine: str) -> str:
-    h = domaine.strip().lower()
-    if "@" in h:
-        h = h.rsplit("@", 1)[1]
-    return h.removeprefix("www.")
+    return normaliser_hote(domaine)
 
 
 def _sous_ensemble(hote: str, entrees: Iterable[str]) -> bool:

@@ -16,8 +16,8 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
       - name: Installer les dépendances
-        run: pip install -r registre/requirements.txt pytest jinja2 keyring
+        run: pip install -r registre/requirements.txt "./outil[test]"
       - name: Valider le registre
-        run: python registre/outils/valider.py registre/
+        run: python registre/outils/valider.py registre
       - name: Tests
-        run: pytest
+        run: pytest outil/tests registre/tests

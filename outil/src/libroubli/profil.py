@@ -5,6 +5,7 @@ import json
 import os
 from dataclasses import asdict, dataclass, field, fields
 from pathlib import Path
+from urllib.parse import urlsplit
 
 PAYS_UE = frozenset({
     "AT", "BE", "BG", "HR", "CY", "CZ", "DK", "EE", "FI", "FR", "DE", "GR", "HU",
@@ -14,6 +15,23 @@ PAYS_PRIS_EN_CHARGE = PAYS_UE | {"IS", "LI", "NO", "GB", "US", "CH"}
 
 class ProfilInvalide(ValueError):
     """Profil incorrect. Le message nomme le champ, jamais sa valeur."""
+
+
+_CHAMPS_LISTES = ("emails", "alias", "telephones", "adresses",
+                  "conserver_domaines", "consentement_categories")
+
+
+def normaliser_hote(entree: str) -> str:
+    """Hôte nu en minuscules : sans schéma, identifiants, chemin, requête, port,
+    `www.` ni point final. Une entrée inexploitable devient une chaîne vide."""
+    brut = entree.strip()
+    if "://" not in brut:
+        brut = "//" + brut
+    try:
+        hote = urlsplit(brut).hostname or ""
+    except ValueError:
+        return ""
+    return hote.lower().rstrip(".").removeprefix("www.")
 
 
 @dataclass
@@ -32,6 +50,16 @@ class Profil:
     email_contact: str = ""
 
     def __post_init__(self) -> None:
+        for nom in _CHAMPS_LISTES:
+            valeur = getattr(self, nom)
+            if not isinstance(valeur, list) or not all(isinstance(v, str) for v in valeur):
+                raise ProfilInvalide(f"champ {nom} : liste de chaînes attendue")
+        self.conserver_domaines = [
+            h for h in (normaliser_hote(d) for d in self.conserver_domaines) if h]
+        if isinstance(self.pays_residence, str):
+            self.pays_residence = self.pays_residence.strip().upper()
+        if isinstance(self.etat_residence, str):
+            self.etat_residence = self.etat_residence.strip().upper()
         if not self.emails:
             raise ProfilInvalide("champ emails : au moins une adresse requise")
         if self.pays_residence not in PAYS_PRIS_EN_CHARGE:
@@ -65,8 +93,9 @@ def charger_profil(chemin: Path) -> Profil:
 
 
 def sauver_profil(profil: Profil, chemin: Path) -> None:
-    """Écrit le JSON ; le fichier naît en 0600 (pas de chmod après coup)."""
+    """Écrit le JSON en 0600, y compris sur un fichier existant (mode élargi à la main)."""
     contenu = json.dumps(asdict(profil), ensure_ascii=False, indent=2) + "\n"
     fd = os.open(chemin, os.O_CREAT | os.O_WRONLY | os.O_TRUNC, 0o600)
     with os.fdopen(fd, "w", encoding="utf-8") as f:
+        os.chmod(chemin, 0o600)
         f.write(contenu)

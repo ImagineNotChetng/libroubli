@@ -98,3 +98,8 @@ def test_aucune_regle_message_sans_donnees(registre):
     with pytest.raises(ValueError) as e:
         choisir(p, _courtier(registre, "us-exemple"), registre)
     assert "ZZ" in str(e.value) and "a@b.example" not in str(e.value)
+
+
+def test_ca_minuscules_vers_us(registre):
+    c = _courtier(registre, "us-exemple")
+    assert choisir(_profil("us", "ca"), c, registre).loi_id == "ccpa"
