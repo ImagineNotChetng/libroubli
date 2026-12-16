@@ -8,3 +8,4 @@ rapport.md
 *.sqlite
 .venv/
 *.egg-info/
+build/
