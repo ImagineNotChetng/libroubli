@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 343" role="img" aria-labelledby="t">
+<title id="t">Suivre ses demandes</title>
+<style>
+text{font:14px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;fill:#DCE3EE}
+.c{fill:#9DB4FF}
+.b{fill:#6B7690}
+</style>
+<rect width="840" height="343" rx="10" fill="#172036"/>
+<rect width="840" height="34" rx="10" fill="#222C47"/>
+<rect y="24" width="840" height="10" fill="#222C47"/>
+<circle cx="20" cy="17" r="5" fill="#6B7690"/><circle cx="38" cy="17" r="5" fill="#6B7690"/><circle cx="56" cy="17" r="5" fill="#6B7690"/>
+<text x="420" y="21" text-anchor="middle" class="b">Suivre ses demandes</text>
+<text x="18" y="68" class="c" xml:space="preserve">$ libroubli statut</text>
+<text x="18" y="89" xml:space="preserve">courtier                 loi   statut   envoyée le  échéance</text>
+<text x="18" y="110" xml:space="preserve">addressscoop-com         rgpd  envoyee  2026-12-16  2027-01-15</text>
+<text x="18" y="131" xml:space="preserve">adstradata-com           rgpd  envoyee  2026-12-16  2027-01-15</text>
+<text x="18" y="152" xml:space="preserve">alabamaarrests-org       rgpd  envoyee  2026-12-16  2027-01-15</text>
+<text x="18" y="173" xml:space="preserve">alaskaarrests-org        rgpd  envoyee  2026-12-16  2027-01-15</text>
+<text x="18" y="194" xml:space="preserve">arizonaarrests-org       rgpd  envoyee  2026-12-16  2027-01-15</text>
+<text x="18" y="215" xml:space="preserve">arkansasarrests-org      rgpd  envoyee  2026-12-16  2027-01-15</text>
+<text x="18" y="236" xml:space="preserve">californiaarrests-org    rgpd  envoyee  2026-12-16  2027-01-15</text>
+<text x="18" y="257" xml:space="preserve">coloradoarrests-org      rgpd  envoyee  2026-12-16  2027-01-15</text>
+<text x="18" y="278" xml:space="preserve">ctarrests-org            rgpd  envoyee  2026-12-16  2027-01-15</text>
+<text x="18" y="299" xml:space="preserve">dcarrests-org            rgpd  envoyee  2026-12-16  2027-01-15</text>
+<text x="18" y="320" xml:space="preserve">[…]</text>
+</svg>

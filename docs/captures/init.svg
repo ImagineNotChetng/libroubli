@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 343" role="img" aria-labelledby="t">
+<title id="t">Créer son profil</title>
+<style>
+text{font:14px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;fill:#DCE3EE}
+.c{fill:#9DB4FF}
+.b{fill:#6B7690}
+</style>
+<rect width="840" height="343" rx="10" fill="#172036"/>
+<rect width="840" height="34" rx="10" fill="#222C47"/>
+<rect y="24" width="840" height="10" fill="#222C47"/>
+<circle cx="20" cy="17" r="5" fill="#6B7690"/><circle cx="38" cy="17" r="5" fill="#6B7690"/><circle cx="56" cy="17" r="5" fill="#6B7690"/>
+<text x="420" y="21" text-anchor="middle" class="b">Créer son profil</text>
+<text x="18" y="68" class="c" xml:space="preserve">$ libroubli init</text>
+<text x="18" y="89" xml:space="preserve">Prénom : Élodie</text>
+<text x="18" y="110" xml:space="preserve">Nom : Exemple</text>
+<text x="18" y="131" xml:space="preserve">Adresses email (séparées par des virgules) : elodie@example.org, e.exemple@example.net</text>
+<text x="18" y="152" xml:space="preserve">Adresse de contact [elodie@example.org] : </text>
+<text x="18" y="173" xml:space="preserve">Pays de résidence (code ISO, ex. FR) : FR</text>
+<text x="18" y="194" xml:space="preserve">Contacter sans détection les courtiers de la catégorie b2b_contacts (3 courtiers) ? </text>
+<text x="18" y="215" xml:space="preserve">  [o/N] n</text>
+<text x="18" y="236" xml:space="preserve">Contacter sans détection les courtiers de la catégorie marketing (1 courtier) ? [o/N] </text>
+<text x="18" y="257" xml:space="preserve">  n</text>
+<text x="18" y="278" xml:space="preserve">Contacter sans détection les courtiers de la catégorie people_search (494 courtiers) ?</text>
+<text x="18" y="299" xml:space="preserve">   [o/N] o</text>
+<text x="18" y="320" xml:space="preserve">Profil écrit : ~/.local/share/libroubli/profil.json</text>
+</svg>

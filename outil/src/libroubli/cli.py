@@ -148,12 +148,13 @@ def _lancer_lot(args, profil, stockage, lettres, relance=False) -> int:
         return 0
     if not args.confirmer:
         print(f"{len(lettres)} lettre(s) prévue(s) :")
-    for lettre in lettres:
-        noms = ", ".join(lettre.courtier_ids)
-        print(f"- {lettre.destinataire} | {lettre.objet} | {noms}")
-    if not args.confirmer:
+        for lettre in lettres:
+            noms = ", ".join(lettre.courtier_ids)
+            print(f"- {lettre.destinataire} | {lettre.objet} | {noms}")
         print("Simulation : ajoutez --confirmer pour ouvrir les brouillons.")
         return 0
+    # La simulation a déjà montré la liste : ici, seulement le lot qui s'ouvre.
+    print(f"{len(lettres)} lettre(s) prévue(s), {args.max} au plus aujourd'hui.")
     print(f"Envoyez depuis {profil.email_contact}")
     bilan = traiter_lot(lettres, stockage, MessagerieSysteme(), _confirmer_interactif,
                         date.today(), max_par_jour=args.max, relance=relance)
@@ -180,7 +181,7 @@ def _cmd_init(args, donnees: Path) -> int:
     consentement = [
         cat for cat in sorted(nb)
         if input(f"Contacter sans détection les courtiers de la catégorie {cat} "
-                 f"({nb[cat]} courtiers) ? [o/N] ").strip().lower() in ("o", "oui")]
+                 f"({nb[cat]} courtier{'s' if nb[cat] > 1 else ''}) ? [o/N] ").strip().lower() in ("o", "oui")]
     try:
         profil = Profil(prenom=prenom, nom=nom, emails=emails, pays_residence=pays,
                         etat_residence=etat, consentement_categories=consentement,

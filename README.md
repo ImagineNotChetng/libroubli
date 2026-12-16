@@ -14,6 +14,10 @@ Libroubli fait ce travail pour vous. Il connaît près de 500 courtiers, choisit
 
 Libroubli est un commun numérique : le code, le registre des courtiers et les modèles de lettres restent libres, sous licence européenne EUPL.
 
+**Site de présentation : https://gridboy.github.io/libroubli/**
+
+![Libroubli ouvre trois brouillons, l'utilisatrice confirme leur envoi, le bilan compte 3 lettres confirmées et 177 restantes](docs/captures/envoyer.svg)
+
 ## Sommaire
 
 - [Ce que Libroubli fait pour vous](#ce-que-libroubli-fait-pour-vous)
@@ -95,6 +99,8 @@ Lancez `libroubli` depuis le dossier du dépôt : la commande y lit le registre 
 libroubli init
 ```
 
+![Session libroubli init : nom, adresses email, pays et accord par catégorie de courtiers](docs/captures/init.svg)
+
 L'outil vous demande votre nom, vos adresses email, votre adresse de contact et votre pays. Il vous demande ensuite, catégorie par catégorie, si vous acceptez d'écrire aux courtiers sans savoir s'ils vous connaissent. Sans votre accord, il ne prépare aucune lettre.
 
 **2. Relisez une lettre.**
@@ -102,6 +108,13 @@ L'outil vous demande votre nom, vos adresses email, votre adresse de contact et 
 ```
 libroubli apercu --courtier apollo
 ```
+
+<details>
+<summary>Voir la lettre complète</summary>
+
+![Lettre RGPD en anglais adressée à Apollo.io](docs/captures/apercu.svg)
+
+</details>
 
 **3. Voyez ce qui partirait.**
 
@@ -125,6 +138,8 @@ Libroubli vous rappelle l'adresse à utiliser, puis ouvre les brouillons dans vo
 libroubli statut
 libroubli marquer acxiom-fr confirmee
 ```
+
+![Tableau libroubli statut : courtier, loi, statut, date d'envoi et échéance](docs/captures/statut.svg)
 
 **6. Relancez les courtiers silencieux.**
 
