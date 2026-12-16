@@ -1,0 +1,280 @@
+# Guide d'utilisation de Libroubli
+
+Ce guide vous accompagne de l'installation à la dernière relance. Comptez 15 minutes pour installer l'outil et créer votre profil, puis quelques minutes par jour pendant les envois.
+
+Les exemples utilisent une personne fictive, Élodie Exemple, qui habite en France.
+
+## Sommaire
+
+1. [Avant de commencer](#1-avant-de-commencer)
+2. [Installer Libroubli](#2-installer-libroubli)
+3. [Créer votre profil](#3-créer-votre-profil)
+4. [Compléter votre profil](#4-compléter-votre-profil)
+5. [Relire une lettre](#5-relire-une-lettre)
+6. [Envoyer vos demandes](#6-envoyer-vos-demandes)
+7. [Traiter les courtiers à formulaire](#7-traiter-les-courtiers-à-formulaire)
+8. [Suivre les réponses](#8-suivre-les-réponses)
+9. [Relancer les courtiers silencieux](#9-relancer-les-courtiers-silencieux)
+10. [Vos données sur votre disque](#10-vos-données-sur-votre-disque)
+11. [En cas de problème](#11-en-cas-de-problème)
+
+## 1. Avant de commencer
+
+Il vous faut :
+
+- **Python 3.11 ou plus récent.** Tapez `python3 --version` dans un terminal pour vérifier.
+- **Git**, pour télécharger le projet.
+- **Une messagerie par défaut configurée sur votre ordinateur** : Mail sur macOS, Outlook ou Thunderbird sur Windows et Linux. Libroubli ouvre ses brouillons dans cette messagerie. Si vous lisez vos mails uniquement dans un navigateur (Gmail, Outlook.com), associez les liens `mailto:` à ce site dans les réglages du navigateur.
+- **Un outil de presse-papiers**, pour les lettres trop longues pour un lien : `pbcopy` (fourni avec macOS), `clip` (fourni avec Windows), `wl-copy` ou `xclip` (à installer sous Linux).
+
+Libroubli fonctionne si vous résidez dans l'Union européenne, en Islande, au Liechtenstein, en Norvège, au Royaume-Uni, en Suisse ou aux États-Unis.
+
+## 2. Installer Libroubli
+
+Sur macOS et Linux :
+
+```
+git clone https://github.com/gridboy/libroubli.git
+cd libroubli
+python3 -m venv .venv
+.venv/bin/pip install ./outil
+```
+
+Sur Windows, dans PowerShell :
+
+```
+git clone https://github.com/gridboy/libroubli.git
+cd libroubli
+py -m venv .venv
+.venv\Scripts\pip install .\outil
+```
+
+Lancez ensuite toutes les commandes **depuis le dossier `libroubli`** : l'outil y trouve le registre des courtiers (`./registre`). Pour lancer Libroubli depuis un autre dossier, indiquez le chemin du registre avec `--registre` ou la variable `LIBROUBLI_REGISTRE`.
+
+Pour taper `libroubli` au lieu de `.venv/bin/libroubli`, activez l'environnement une fois par session de terminal :
+
+```
+source .venv/bin/activate        # macOS et Linux
+.venv\Scripts\Activate.ps1       # Windows
+```
+
+La suite du guide suppose l'environnement activé.
+
+## 3. Créer votre profil
+
+```
+libroubli init
+```
+
+Libroubli vous pose sept questions.
+
+| Question | Ce qu'il faut répondre |
+|---|---|
+| `Prénom :` et `Nom :` | Votre état civil, tel qu'un courtier peut l'avoir enregistré. |
+| `Adresses email (séparées par des virgules) :` | **Toutes** vos adresses, y compris les anciennes et celles du travail. Le courtier retrouve vos fiches grâce à elles. |
+| `Adresse de contact [...] :` | L'adresse depuis laquelle vous enverrez les lettres et où le courtier répondra. Appuyez sur Entrée pour garder la première adresse. Elle doit figurer dans la liste précédente. |
+| `Pays de résidence (code ISO, ex. FR) :` | Le code à deux lettres de votre pays : `FR`, `BE`, `CH`, `GB`, `US`… Ce code décide de la loi citée dans les lettres. |
+| `État (2 lettres) :` | Seulement si vous avez répondu `US` : votre État, par exemple `CA` pour la Californie. |
+| `Contacter sans détection les courtiers de la catégorie ... ? [o/N]` | Une question par catégorie, voir ci-dessous. |
+
+**Les catégories.** Libroubli ne vérifie pas encore si un courtier détient vos données. Il vous demande donc votre accord pour écrire à toute une catégorie à l'aveugle :
+
+- `people_search` (494 courtiers) : les sites de recherche de personnes, qui affichent nom, adresse, téléphone et proches. C'est la catégorie la plus utile.
+- `b2b_contacts` (3 courtiers) : les bases de contacts professionnels vendues aux commerciaux.
+- `marketing` (1 courtier) : les courtiers en données marketing.
+
+Répondez `o` pour accepter, ou appuyez sur Entrée pour refuser. Sans aucune catégorie acceptée, Libroubli ne prépare aucune lettre.
+
+![Session libroubli init](docs/captures/init.svg)
+
+Libroubli écrit votre profil dans `~/.local/share/libroubli/profil.json`. Seul votre compte utilisateur peut le lire.
+
+Pour recommencer depuis le début : `libroubli init --force`. Cette commande écrase le profil existant, mais garde l'historique de vos demandes.
+
+## 4. Compléter votre profil
+
+`init` ne pose que les questions indispensables. Certains courtiers demandent davantage d'informations pour retrouver vos fiches. Ajoutez-les en modifiant `profil.json` avec un éditeur de texte :
+
+```json
+{
+  "prenom": "Élodie",
+  "nom": "Exemple",
+  "emails": ["elodie@example.org", "e.exemple@example.net"],
+  "pays_residence": "FR",
+  "etat_residence": null,
+  "alias": ["Élodie Martin"],
+  "telephones": ["+33 6 12 34 56 78"],
+  "adresses": ["12 rue des Lilas, 69003 Lyon"],
+  "ville": "Lyon",
+  "conserver_domaines": ["monentreprise.fr"],
+  "consentement_categories": ["people_search"],
+  "email_contact": "elodie@example.org"
+}
+```
+
+| Champ | Usage |
+|---|---|
+| `alias` | Vos autres noms : nom de naissance, nom d'usage, surnom. |
+| `telephones` | Vos numéros, anciens compris. |
+| `adresses` | Vos adresses postales, anciennes comprises. |
+| `ville` | Votre ville actuelle. |
+| `conserver_domaines` | Les sites qui ne doivent **jamais** recevoir de demande. |
+| `consentement_categories` | Les catégories acceptées à la question précédente. Ajoutez ou retirez-en ici. |
+
+Une lettre ne contient votre téléphone, votre adresse, votre ville ou vos alias que si le courtier les exige pour vous identifier. Les autres lettres s'en tiennent au nom et aux adresses email.
+
+**Les sites à conserver.** Libroubli n'écrit jamais à LinkedIn, GitHub, Wikipédia, Wikidata, Google et YouTube. Ajoutez dans `conserver_domaines` les autres sites où vous tenez à rester visible : le site de votre entreprise, un annuaire professionnel, votre ordre professionnel. Écrivez le domaine seul, par exemple `societe.com` : Libroubli retire de lui-même `https://`, `www.` et le chemin.
+
+Libroubli vérifie le profil à chaque commande. Un champ mal écrit produit un message comme `Profil invalide : champ emails : au moins une adresse requise`.
+
+## 5. Relire une lettre
+
+Avant tout envoi, lisez une lettre pour savoir ce que les courtiers recevront :
+
+```
+libroubli apercu --courtier apollo
+```
+
+Chaque courtier porte un identifiant : le nom de son fichier dans `registre/courtiers/`, sans `.yaml`. Pour en trouver un : `ls registre/courtiers | grep apollo`.
+
+La lettre :
+
+- cite les articles de loi qui s'appliquent à vous : articles 17, 21, 15, 19 et 12.3 du RGPD pour une résidente européenne ;
+- exige l'effacement de vos données et s'oppose à leur revente ;
+- liste les informations qui permettent au courtier de vous retrouver ;
+- porte une référence unique entre crochets dans l'objet, par exemple `[ref 698dde23]`.
+
+Libroubli écrit en français aux courtiers installés en France, en Belgique, en Suisse et au Luxembourg, et en anglais aux autres.
+
+`libroubli apercu --categorie people_search` affiche les lettres de toute une catégorie, soit plusieurs centaines. Réservez cette commande à une recherche, par exemple `libroubli apercu --categorie people_search | grep formulaire`.
+
+`apercu` n'envoie rien et n'enregistre rien.
+
+## 6. Envoyer vos demandes
+
+### Simuler d'abord
+
+```
+libroubli envoyer
+```
+
+Sans option, la commande liste les lettres prévues et n'ouvre rien. Chaque ligne donne le destinataire, l'objet et les courtiers concernés. Un même destinataire reçoit une seule lettre pour tous ses sites : les 50 sites d'arrests.org reçoivent une lettre commune.
+
+### Envoyer pour de bon
+
+```
+libroubli envoyer --confirmer
+```
+
+Libroubli procède ainsi :
+
+1. Il ouvre jusqu'à **10 brouillons** dans votre messagerie, déjà adressés et remplis.
+2. Vous relisez chaque brouillon, puis vous cliquez sur Envoyer.
+3. Le terminal affiche la liste numérotée du lot et demande lesquels sont partis.
+4. Vous répondez `t` si vous avez tout envoyé, les numéros séparés par des virgules (`1,3,4`) pour une partie, ou rien pour aucun.
+5. Libroubli enregistre seulement les lettres confirmées, puis ouvre le lot suivant.
+
+![Session libroubli envoyer](docs/captures/envoyer.svg)
+
+**Envoyez depuis l'adresse de contact.** Le terminal la rappelle (`Envoyez depuis elodie@example.org`). Si votre messagerie gère plusieurs comptes, choisissez ce compte dans chaque brouillon : le courtier répondra à cette adresse.
+
+**Ne confirmez que les lettres réellement parties.** Une lettre non confirmée reste à envoyer : Libroubli la rouvrira au prochain `envoyer`.
+
+### Le plafond quotidien
+
+Libroubli ouvre au plus **50 lettres par jour**. Les hébergeurs de messagerie bloquent les comptes qui envoient trop de mails d'un coup. Relancez `libroubli envoyer --confirmer` le lendemain pour continuer. La catégorie `people_search` représente environ 180 lettres : comptez quatre jours.
+
+Changez le plafond avec `--max`, par exemple `--max 20` pour une messagerie stricte. N'allez pas au-delà de 50 sans connaître les limites de votre hébergeur.
+
+Pour n'envoyer qu'une catégorie : `libroubli envoyer --confirmer --categorie people_search`.
+
+### Les lettres trop longues
+
+Un lien `mailto:` a une taille limite : 1 800 caractères sous Windows, 8 000 ailleurs. Au-delà, Libroubli ouvre un brouillon avec le destinataire et l'objet seulement, et copie le texte dans le presse-papiers. Collez-le dans le corps du message avant d'envoyer. Libroubli traite ces lettres une à une.
+
+Si votre messagerie coupe les lettres, abaissez la limite : `LIBROUBLI_MAILTO_MAX=1500 libroubli envoyer --confirmer`.
+
+## 7. Traiter les courtiers à formulaire
+
+180 courtiers refusent les demandes par email et imposent un formulaire web. `envoyer` les ignore. Pour chacun :
+
+```
+libroubli apercu --courtier acxiom-fr
+```
+
+La commande affiche l'adresse du formulaire et le texte à coller dans le champ de message. Remplissez le formulaire vous-même dans votre navigateur.
+
+En v0.1, Libroubli ne garde pas trace de ces demandes : notez-les de votre côté.
+
+## 8. Suivre les réponses
+
+```
+libroubli statut
+```
+
+![Tableau libroubli statut](docs/captures/statut.svg)
+
+Le tableau donne pour chaque courtier la loi invoquée, le statut, la date d'envoi et l'échéance légale : 30 jours pour le RGPD et les demandes volontaires, 45 jours pour le CCPA.
+
+Quand un courtier répond, enregistrez le résultat :
+
+```
+libroubli marquer apollo confirmee
+```
+
+| Statut | À utiliser quand |
+|---|---|
+| `confirmee` | Le courtier confirme l'effacement. |
+| `refusee` | Le courtier refuse ou affirme ne détenir aucune donnée. |
+| `action_requise` | Le courtier vous demande quelque chose : vérifier votre identité, remplir un formulaire, cliquer un lien de confirmation. |
+| `envoyee` et `relancee` | Libroubli les pose lui-même. Utilisez `envoyee` pour annuler un marquage par erreur. |
+
+Répondez aux courtiers depuis votre adresse de contact, en gardant la référence dans l'objet. Un courtier peut exiger une preuve d'identité s'il a un doute raisonnable sur qui vous êtes. Ne lui envoyez que le strict nécessaire, et masquez sur une pièce d'identité le numéro et la photo s'ils ne lui servent pas.
+
+## 9. Relancer les courtiers silencieux
+
+Une fois l'échéance dépassée, relancez les courtiers qui n'ont pas répondu :
+
+```
+libroubli relancer            # simulation
+libroubli relancer --confirmer
+```
+
+La relance concerne les demandes au statut `envoyee` dont l'échéance est passée. Elle reprend la référence et la date de la première lettre, et rappelle le délai légal. Le déroulé est le même qu'à l'étape 6 : brouillons par lots, confirmation, plafond quotidien.
+
+Libroubli relance une seule fois : la demande passe au statut `relancee`. Pour un courtier résident de l'Union européenne ou qui vise le public européen, la relance mentionne la possibilité d'une plainte auprès de l'autorité de protection des données. En France, c'est la CNIL : https://www.cnil.fr/fr/plaintes.
+
+Lancez `libroubli relancer` une fois par semaine : la commande ne fait rien tant qu'aucune échéance n'est dépassée.
+
+## 10. Vos données sur votre disque
+
+Libroubli range tout dans `~/.local/share/libroubli/`, sur toutes les plateformes :
+
+| Fichier | Contenu |
+|---|---|
+| `profil.json` | Votre identité et vos préférences. |
+| `libroubli.sqlite` | L'historique : courtier, loi, statut, dates, référence. Les adresses des destinataires n'y figurent que sous forme de hachage. |
+
+Le dossier et les fichiers ne sont lisibles que par votre compte. Libroubli n'envoie rien sur Internet : seule votre messagerie envoie les lettres.
+
+Pour utiliser un autre dossier, par exemple sur une clé chiffrée : `--donnees /chemin/du/dossier`, ou la variable `LIBROUBLI_DONNEES`.
+
+Pour tout effacer : supprimez le dossier `~/.local/share/libroubli/`.
+
+## 11. En cas de problème
+
+| Message | Solution |
+|---|---|
+| `Profil introuvable. Lancez « libroubli init » pour le créer.` | Créez le profil (étape 3), ou vérifiez `--donnees` et `LIBROUBLI_DONNEES`. |
+| `Un profil existe déjà (...). Utilisez --force pour l'écraser.` | Modifiez `profil.json` à la main, ou relancez `libroubli init --force`. |
+| `Registre inutilisable (registre) : ...` | Lancez la commande depuis le dossier `libroubli`, ou indiquez `--registre`. |
+| `Profil invalide : champ pays_residence : pays non pris en charge en v0.1` | Votre pays n'est pas encore pris en charge (voir étape 1). |
+| `Profil invalide : champ email_contact : doit figurer dans emails` | Ajoutez l'adresse de contact à la liste `emails`. |
+| `Aucune catégorie de courtiers n'est consentie : rien ne sera préparé.` | Ajoutez une catégorie à `consentement_categories` (étape 4). |
+| `Messagerie indisponible : ...` | Configurez une messagerie par défaut (étape 1). |
+| `Presse-papiers indisponible : ...` | Installez `wl-copy` ou `xclip` sous Linux. |
+| `Courtier inconnu : ...` | Vérifiez l'identifiant avec `ls registre/courtiers`. |
+| `Aucune demande pour : ...` | Ce courtier n'a pas de demande enregistrée : lettre non confirmée, ou courtier à formulaire. |
+| `Aucune lettre à envoyer.` | Toutes les demandes sont parties, ou tous les courtiers restants passent par un formulaire (étape 7). |
+
+Un courtier a changé d'adresse ou manque au registre ? [Signalez-le](https://github.com/gridboy/libroubli/issues/new?labels=courtier).

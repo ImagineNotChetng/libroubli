@@ -20,6 +20,8 @@ Libroubli est un commun numérique : le code, le registre des courtiers et les m
 
 ## Sommaire
 
+**Première utilisation ? Suivez le [guide pas à pas](GUIDE.md)** : installation, création du profil, envoi, suivi et relances.
+
 - [Ce que Libroubli fait pour vous](#ce-que-libroubli-fait-pour-vous)
 - [Quelle loi pour vous](#quelle-loi-pour-vous)
 - [Installation](#installation)
@@ -93,6 +95,8 @@ Lancez `libroubli` depuis le dossier du dépôt : la commande y lit le registre 
 
 ## Premiers pas
 
+Cette section résume les étapes. Le [guide pas à pas](GUIDE.md) détaille chaque question, chaque champ du profil et chaque message d'erreur.
+
 **1. Créez votre profil.**
 
 ```
@@ -136,7 +140,7 @@ Libroubli vous rappelle l'adresse à utiliser, puis ouvre les brouillons dans vo
 
 ```
 libroubli statut
-libroubli marquer acxiom-fr confirmee
+libroubli marquer apollo confirmee
 ```
 
 ![Tableau libroubli statut : courtier, loi, statut, date d'envoi et échéance](docs/captures/statut.svg)
