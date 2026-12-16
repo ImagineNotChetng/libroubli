@@ -144,7 +144,7 @@ Chaque transition est datée. L'échéance légale vient de la loi choisie.
 ## 9. Licences
 
 - Code de l'outil : EUPL-1.2 (licence libre de la Commission européenne, compatible avec AGPL et GPL).
-- Registre : ODbL 1.0 pour la base, CC BY-SA 4.0 pour les textes des modèles.
+- Registre et modèles : EUPL-1.2 aussi (décision du 16/12/2026 : une seule licence européenne pour tout le projet, à la place de ODbL 1.0 et CC BY-SA 4.0).
 - Code repris de projets MIT : notices conservées.
 - Aucun code d'OpenOptOut ni d'eraser.
 

@@ -48,9 +48,9 @@ L'historique reste sur votre machine, dans une base SQLite. Les adresses des des
 
 ## Licences
 
-- Code de l'outil : EUPL-1.2.
-- Données du registre : ODbL 1.0.
-- Modèles de lettres : CC BY-SA.
+Tout le projet, code, registre et modèles de lettres, est sous la licence publique de l'Union européenne, EUPL v. 1.2. La Commission européenne publie cette licence libre et copyleft dans les 23 langues officielles de l'Union, avec la même valeur juridique : https://interoperable-europe.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+
+Le texte officiel se trouve dans `LICENSE`. L'EUPL reste compatible avec la GPL, l'AGPL, la MPL, la LGPL et la CeCILL.
 
 Crédits :
 
