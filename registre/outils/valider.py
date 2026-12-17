@@ -39,6 +39,23 @@ _Chargeur.yaml_implicit_resolvers = {
 }
 
 
+if hasattr(yaml, "CSafeLoader"):
+    class _ChargeurC(yaml.CSafeLoader):
+        yaml_implicit_resolvers = _Chargeur.yaml_implicit_resolvers
+else:
+    _ChargeurC = None
+
+
+def _lire_yaml(texte: str):
+    # LibYAML accepte certaines tabulations refusées par le chargeur Python.
+    if _ChargeurC is not None and "\t" not in texte:
+        try:
+            return yaml.load(texte, Loader=_ChargeurC)
+        except yaml.YAMLError:
+            pass  # Reprendre avec le chargeur Python pour conserver son diagnostic.
+    return yaml.load(texte, Loader=_Chargeur)
+
+
 def _validateur(nom: str) -> Draft202012Validator:
     schema = json.loads((SCHEMAS / f"{nom}.schema.json").read_text(encoding="utf-8"))
     return Draft202012Validator(schema)
@@ -47,7 +64,7 @@ def _validateur(nom: str) -> Draft202012Validator:
 def _charger(chemin: Path, validateur: Draft202012Validator, racine: Path, erreurs: list[str]):
     rel = chemin.relative_to(racine)
     try:
-        donnees = yaml.load(chemin.read_text(encoding="utf-8"), Loader=_Chargeur)
+        donnees = _lire_yaml(chemin.read_text(encoding="utf-8"))
     except (yaml.YAMLError, UnicodeDecodeError) as e:
         erreurs.append(f"{rel}: YAML illisible ({e})".replace("\n", " "))
         return None
@@ -77,6 +94,8 @@ def valider(racine: Path) -> list[str]:
                 )
             fiches[dossier][chemin.stem] = (chemin, donnees)
 
+    # Les contrôles croisés restent linéaires en nombre de fiches et de langues :
+    # les groupes et les autorités sont déjà indexés par identifiant.
     for dossier in ("courtiers", "groupes"):
         for chemin, fiche in fiches[dossier].values():
             if fiche.get("email") and messagerie_gratuite(fiche["email"]):

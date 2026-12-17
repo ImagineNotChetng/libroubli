@@ -56,6 +56,24 @@ def test_fiche_valide_passe(tmp_path):
     assert valider(registre(tmp_path)) == []
 
 
+def test_date_sans_guillemets_reste_du_texte(tmp_path):
+    racine = registre(tmp_path)
+    chemin = racine / "courtiers" / "exemple.yaml"
+    sans_date = {k: v for k, v in FICHE.items() if k != "verifie_le"}
+    chemin.write_text(yaml.safe_dump(sans_date) + "verifie_le: 2026-01-15\n", encoding="utf-8")
+    assert valider(racine) == []
+
+
+def test_tabulation_dans_un_nom_non_cite_refusee(tmp_path):
+    racine = registre(tmp_path)
+    chemin = racine / "courtiers" / "exemple.yaml"
+    sans_nom = {k: v for k, v in FICHE.items() if k != "nom"}
+    chemin.write_text(yaml.safe_dump(sans_nom) + "nom: Exemple\tSA\n", encoding="utf-8")
+    erreurs = valider(racine)
+    assert len(erreurs) == 1
+    assert "YAML illisible" in erreurs[0]
+
+
 def test_email_requis_si_methode_email(tmp_path):
     fiche = {k: v for k, v in FICHE.items() if k != "email"}
     erreurs = valider(registre(tmp_path, fiche))
@@ -122,6 +140,9 @@ def test_yaml_illisible_signale(tmp_path):
     erreurs = valider(racine)
     assert len(erreurs) == 1
     assert "casse.yaml" in erreurs[0]
+    with pytest.raises(yaml.YAMLError) as exc:
+        yaml.safe_load("a: [")
+    assert str(exc.value).replace("\n", " ") in erreurs[0]
 
 
 import pytest  # noqa: E402
