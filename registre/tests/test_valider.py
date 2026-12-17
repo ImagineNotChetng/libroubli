@@ -74,6 +74,15 @@ def test_tabulation_dans_un_nom_non_cite_refusee(tmp_path):
     assert "YAML illisible" in erreurs[0]
 
 
+def test_balise_non_specifique_sans_valeur_reste_nulle(tmp_path):
+    racine = registre(tmp_path)
+    chemin = racine / "courtiers" / "exemple.yaml"
+    chemin.write_text(yaml.safe_dump(FICHE) + "notes: !\n", encoding="utf-8")
+    erreurs = valider(racine)
+    assert len(erreurs) == 1
+    assert "notes:" in erreurs[0]
+
+
 def test_email_requis_si_methode_email(tmp_path):
     fiche = {k: v for k, v in FICHE.items() if k != "email"}
     erreurs = valider(registre(tmp_path, fiche))

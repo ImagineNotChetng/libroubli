@@ -47,8 +47,9 @@ else:
 
 
 def _lire_yaml(texte: str):
-    # LibYAML accepte certaines tabulations refusées par le chargeur Python.
-    if _ChargeurC is not None and "\t" not in texte:
+    # LibYAML accepte certaines tabulations et lit « notes: ! » comme une
+    # chaîne vide plutôt qu'une valeur nulle. Garder le lecteur Python en cas de doute.
+    if _ChargeurC is not None and "\t" not in texte and "!" not in texte:
         try:
             return yaml.load(texte, Loader=_ChargeurC)
         except yaml.YAMLError:
